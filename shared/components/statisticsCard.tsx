@@ -6,7 +6,7 @@ import { cn } from '../lib/utils';
 const StatisticsCard = ({ title, count }: { title: string, count: number }) => {
 
     return (
-        <Card className={cn('w-full lg:w-1/3 rounded-md font-sans')}>
+        <Card className={cn('w-full lg:w-1/3 rounded-md font-sans bg-sidebar')}>
             <CardHeader className='w-full flex justify-between md:justify-between items-center'>
                 <CardTitle className='flex items-center gap-2 text-lg'>
                     <span className={cn("text-foreground p-1 px-2 rounded-sm border border-foreground mr-2")}>

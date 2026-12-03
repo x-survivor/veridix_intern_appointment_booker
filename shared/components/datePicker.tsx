@@ -11,7 +11,7 @@ const DatePicker = ({ filter, setFilter }: { filter: string, setFilter: Dispatch
     const [trigger, setTrigger] = useState(false);
     return (
         <Popover open={trigger} onOpenChange={setTrigger}>
-            <div className="flex justify-evenly items-center border border-black/30 rounded-md">
+            <div className="flex justify-evenly items-center border border-foreground/30 rounded-md">
                 <span onClick={() => setFilter(prev => ({ ...prev, filterByDate: "" }))}
                     className={cn("w-10 hidden justify-center items-center hover:text-destructive hover:cursor-pointer text-foreground",
                         filter && "flex"
@@ -23,7 +23,7 @@ const DatePicker = ({ filter, setFilter }: { filter: string, setFilter: Dispatch
                         type="button"
                         variant={"outline"}
                         data-empty={!filter}
-                        className="justify-center text-left font-normal data-[empty=true]:text-muted-foreground border-0"
+                        className="justify-center text-left font-normal data-[empty=true]:text-muted-foreground border-0 hover:bg-sidebar hover:cursor-pointer"
 
                     >
                         <CalendarDays />
@@ -33,7 +33,7 @@ const DatePicker = ({ filter, setFilter }: { filter: string, setFilter: Dispatch
                 }
                 />
             </div>
-            <PopoverContent className="w-auto" align="start">
+            <PopoverContent className="w-auto bg-sidebar" align="start">
                 <Calendar
                     mode="single"
                     selected={filter ? new Date(filter) : undefined}

@@ -7,7 +7,9 @@ import { Label } from "@/shared/components/ui/label";
 import { Button } from "@/shared/components/ui/button";
 import Logo from "@/shared/components/logoSVG";
 import { Hospital, HeartCrack, Heart, ArrowRight } from "lucide-react";
+import { useRouter } from "next/navigation";
 const LoginPage = () => {
+    const router = useRouter();
     const methods = useForm<{ email: string, password: string }>({
         defaultValues: { email: "", password: "" },
     });
@@ -21,15 +23,14 @@ const LoginPage = () => {
             <main className="w-full h-screen flex justify-center items-center bg-background">
                 <section className="w-1/2 bg-background h-full hidden md:flex flex-col justify-center items-center gap-4">
                     <div className="group relative w-full h-full flex flex-col justify-center items-center">
-                        <Image src={"/login_background.jpg"} alt="login_background" width={1080} height={1080} className="z-0 absolute" />
-                        <Image
-                            className="z-20 ml-30 rounded-b-full"
-                            width={1080} height={1080} src="/login_background_doctor.webp" alt="doctor" loading="lazy" />
-                        <div className="z-10 inset absolute w-3/4 aspect-square rounded-full border-10 border-background backdrop-blur-xs"></div>
+                        <Image src={"/login_background.jpg"} alt="login_background" width={1080} height={1080} className="z-0 absolute rounded-r-full" loading="eager" />
+                        <div className="z-10 inset absolute flex justify-center items-center text-background w-4/5 aspect-square rounded-full backdrop-blur-sm bg-background/50">
+                            <Logo className="w-2/3" />
+                        </div>
                     </div>
                 </section>
                 <section className="w-full md:w-1/2 h-full flex flex-col justify-center items-center gap-10">
-                    <div className="w-35 h-20">
+                    <div className="w-35 h-20 lg:hidden flex">
                         <Logo />
                     </div>
                     <p className="px-4 text-center md:w-1/2 flex justify-center items-center text-foreground text-2xl font-mono font-black">
@@ -68,18 +69,17 @@ const LoginPage = () => {
                             {
                                 error.password && <Label className="text-destructive">{error.password.message}</Label>
                             }
-                            <Button variant={"ghost"} className={"w-full h-4 flex justify-end p-0 cursor-pointer hover:bg-transparent hover:text-foreground/90"}>Forgot Password</Button>
+                            <Button variant={"ghost"} className={"w-full h-4 flex justify-end p-0 cursor-pointer hover:bg-transparent hover:text-foreground/90"} onClick={() => router.push("/forgot-password")}>Forgot Password</Button>
                         </div>
                         <div className="w-full lg:w-2/3 flex flex-col gap-2 px-20">
-                            <Button type="submit" className="rounded-md bg-accent hover:bg-accent/90 cursor-pointer">
+                            <Button type="submit" className="rounded-md bg-accent hover:bg-accent/90 cursor-pointer text-accent-foreground">
                                 Login
                             </Button>
                         </div>
                     </form>
                     <div className="w-full group relative flex flex-col justify-center items-center">
-                        <div className="w-1/5 inset fixed h-px bg-black"></div>
-                        <Button className={"inset absolute bg-background text-foreground flex justify-center cursor-pointer hover:bg-background hover:text-accent/90"}>Register</Button>
-
+                        <div className="w-1/5 inset fixed h-px bg-foreground"></div>
+                        <Button onClick={() => router.push("/register")} className={"inset absolute bg-background text-foreground flex justify-center cursor-pointer hover:bg-background hover:text-accent/90"}>Register</Button>
                     </div>
                     <div className="flex justify-center items-center w-1/2 gap-2 text-foreground">
                         <HeartCrack className="w-1/5 h-10" />

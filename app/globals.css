@@ -164,9 +164,9 @@
   --sidebar-accent: #1e293b;
   --sidebar-border: #263449;
 
-  --status-booked: #60a5fa;
-  --status-completed: #4ade80;
-  --status-cancelled: #f87171;
+   --status-booked: #60A5FA;
+  --status-completed: #4ADE80;
+  --status-cancelled: #F87171;
 
   --radius: 0.625rem;
 }

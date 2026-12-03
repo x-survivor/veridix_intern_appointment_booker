@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import { Geist, Geist_Mono, Noto_Sans, Playfair_Display } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/shared/lib/utils";
-import ReduxStoreProvider from "@/shared/lib/ReduxStoreProvider";
+import Logo from "@/shared/components/logoSVG";
 
 const playfairDisplayHeading = Playfair_Display({ subsets: ['latin'], variable: '--font-heading' });
 
@@ -44,7 +43,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={cn("h-full", "antialiased", geistSans.variable, geistMono.variable, "font-sans", notoSans.variable, playfairDisplayHeading.variable)}
     >
-      <body className="dark min-h-full flex flex-col lg:flex-row max-h-screen">
+      <body className="min-h-full flex flex-col lg:flex-row max-h-screen">
         {children}
       </body>
     </html>
