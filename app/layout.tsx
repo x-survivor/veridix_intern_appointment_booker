@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Geist_Mono, Noto_Sans } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/shared/lib/utils";
-import Logo from "@/shared/components/logoSVG";
 import { ThemeProvider } from "next-themes";
 
 const notoSans = Noto_Sans({ subsets: ['latin'], variable: '--font-noto-sans' });
