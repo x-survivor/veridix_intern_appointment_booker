@@ -1,13 +1,15 @@
 "use client";
 import { useState } from "react";
+import { useTheme } from "next-themes";
 import { Button } from "./ui/button"
-import { PanelLeftOpen, PanelLeftClose } from 'lucide-react';
+import { PanelLeftOpen, PanelLeftClose, Moon, Sun } from 'lucide-react';
 import { House, ClipboardList } from "lucide-react";
 import { cn } from "../lib/utils"
 import Logo from "./logoSVG";
 
 const Header = () => {
     const [isExtended, setIsExptended] = useState(false);
+    const { setTheme } = useTheme();
     return (
         <>
             <section className={cn("w-1/6 h-screen shadow-xs hidden lg:flex flex-col justify-between items-center px-4 py-2 bg-sidebar text-sidebar-foreground transition-[width] duration-500 ease-in-out overflow-hidden",
@@ -16,7 +18,7 @@ const Header = () => {
                 <div className={cn("w-full flex justify-between p-4 items-center",
                     !isExtended && "justify-center"
                 )}>
-                    <Logo className="w-15"/>
+                    <Logo className="w-15" />
                     <span
                         className="hover:cursor-pointer hover:bg-transparent"
                         onClick={() => setIsExptended(!isExtended)}
@@ -41,6 +43,20 @@ const Header = () => {
                             isExtended && "flex opacity-100 transition-all transition-discrete duration-700 starting:opacity-0 delay-50"
                         )}>
                             Appointments
+                        </span>
+                    </Button>
+                    <Button
+                        variant="ghost"
+                        size={isExtended ? "default" : "icon"}
+                        aria-label="Toggle dark and light theme"
+                        title="Toggle dark and light theme"
+                        className={cn("w-full flex justify-center items-center gap-3 hover:cursor-pointer hover:bg-transparent", isExtended && "justify-start")}
+                        onClick={() => setTheme(document.documentElement.classList.contains("dark") ? "light" : "dark")}
+                    >
+                        <Moon className="hidden dark:block" />
+                        <Sun className="dark:hidden" />
+                        <span className={cn("hidden", isExtended && "flex opacity-100 transition-all transition-discrete duration-700 starting:opacity-0 delay-50")}>
+                            Theme
                         </span>
                     </Button>
                 </div>
