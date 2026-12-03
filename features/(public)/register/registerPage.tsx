@@ -46,7 +46,7 @@ const RegisterPage = () => {
                     <div className="w-35 h-20 lg:hidden flex">
                         <Logo />
                     </div>
-                    <p className="px-4 text-center md:w-1/2 flex justify-center items-center text-foreground text-2xl font-mono font-black">
+                    <p className="px-4 text-center md:w-1/2 flex justify-center items-center text-foreground text-2xl font-heading font-bold">
                         Caring for Your Health, When It Matters Most
                     </p>
                     <form className="w-full flex flex-col justify-center items-center gap-4" onSubmit={methods.handleSubmit(registerFormSubmit)}>
@@ -54,7 +54,7 @@ const RegisterPage = () => {
                             <Label htmlFor="register-name">Full Name</Label>
                             <Input
                                 id="register-name"
-                                className={cn("border border-foreground p-2 rounded-md w-full", error.name && "border-destructive")}
+                                className={cn("border border-input p-2 rounded-md w-full", error.name && "border-destructive")}
                                 placeholder="Full Name"
                                 autoComplete="name"
                                 {...register("name", { required: { value: true, message: "Enter your name" } })}
@@ -66,7 +66,7 @@ const RegisterPage = () => {
                             <Label htmlFor="register-email">Email</Label>
                             <Input
                                 id="register-email"
-                                className={cn("border border-foreground p-2 rounded-md w-full", error.email && "border-destructive")}
+                                className={cn("border border-input p-2 rounded-md w-full", error.email && "border-destructive")}
                                 placeholder="Email"
                                 type="email"
                                 autoComplete="email"
@@ -82,7 +82,7 @@ const RegisterPage = () => {
                             <Label htmlFor="register-password">Password</Label>
                             <Input
                                 id="register-password"
-                                className={cn("border border-foreground p-2 rounded-md w-full", error.password && "border-destructive")}
+                                className={cn("border border-input p-2 rounded-md w-full", error.password && "border-destructive")}
                                 placeholder="Password"
                                 type="password"
                                 autoComplete="new-password"
@@ -95,7 +95,7 @@ const RegisterPage = () => {
                             <Label htmlFor="register-confirm-password">Confirm Password</Label>
                             <Input
                                 id="register-confirm-password"
-                                className={cn("border border-foreground p-2 rounded-md w-full", error.confirmPassword && "border-destructive")}
+                                className={cn("border border-input p-2 rounded-md w-full", error.confirmPassword && "border-destructive")}
                                 placeholder="Confirm Password"
                                 type="password"
                                 autoComplete="new-password"

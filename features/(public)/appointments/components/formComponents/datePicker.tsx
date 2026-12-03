@@ -34,8 +34,8 @@ const DatePicker = ({ trigger, setTrigger }: { trigger: boolean, setTrigger: (ar
                                 type="button"
                                 variant={"outline"}
                                 data-empty={!field.value}
-                                className={cn("font-normal data-[empty=true]:text-muted-foreground flex justify-evenly items-center rounded-md w-full border border-black/30",
-                                    fieldState.error && "border-red-600"
+                                className={cn("font-normal data-[empty=true]:text-muted-foreground flex justify-evenly items-center rounded-md w-full border border-input",
+                                    fieldState.error && "border-destructive"
                                 )}
                             >
                                 {field.value ? format(new Date(field.value), "PPP") : <span>Pick a date</span>}
@@ -62,7 +62,7 @@ const DatePicker = ({ trigger, setTrigger }: { trigger: boolean, setTrigger: (ar
                     </Popover>
                     {
                         fieldState.error && (
-                            <Label className="text-red-600">
+                            <Label className="text-destructive">
                                 {fieldState.error.message}
                             </Label>
                         )

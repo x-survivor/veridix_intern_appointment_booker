@@ -24,7 +24,8 @@ const ResponsiveFilterMenu = (
                     <div
                         className="w-10 aspect-square md:hidden fixed right-[10%] bottom-[10%] bg-accent ring-sidebar rounded-full flex justify-center items-center text-background">
                         <Button
-                            className={"w-full hover:bg-transparent flex justify-center items-center"}
+                            variant="ghost"
+                            className={"w-full text-accent-foreground hover:bg-transparent flex justify-center items-center"}
                             onClick={() => setDialogTrigger(!dialogTrigger)}
                         >
                             {
@@ -36,11 +37,11 @@ const ResponsiveFilterMenu = (
                 <PopoverContent className="rounded-2xl bg-background text-foreground">
                     <Button
                         onClick={() => setAppointmentTrigger(true)}
-                        className="md:hidden bg-accent ring-sidebar rounded-md flex justify-center items-center text-background">
+                        className="md:hidden bg-accent ring-sidebar rounded-md flex justify-center items-center text-accent-foreground">
                         <Plus className="scale-150" /> Appointment
                     </Button>
                     <div
-                        className="md:hidden bg-background ring-sidebar rounded-md flex justify-end items-center text-background">
+                        className="md:hidden bg-background ring-sidebar rounded-md flex justify-end items-center text-foreground">
                         <Button onClick={() => setFilter(InitalFilter)} variant="destructive" className={cn("flex rounded-md", filter === InitalFilter && "hidden")}>Reset All</Button>
                     </div>
                     <div

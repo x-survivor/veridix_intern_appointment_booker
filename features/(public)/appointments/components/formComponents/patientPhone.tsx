@@ -20,8 +20,8 @@ const PatientPhone = () => {
                     <Label>Patient Contact</Label>
                     <Input
                         type="tel"
-                        className={cn("rounded-md px-2 border border-black/30 placeholder:text-black/20",
-                            error && "border-red-600"
+                        className={cn("rounded-md px-2 border border-input placeholder:text-muted-foreground",
+                            error && "border-destructive"
                         )}
                         placeholder="+92 318 0000211"
                         minLength={10}
@@ -31,7 +31,7 @@ const PatientPhone = () => {
                             pattern: { value: /^\+?\d{10,13}$/, message: "Invalid Phone Number" }
                         })}
                     />
-                    <Label className="text-red-600">{error && error.message}</Label>
+                    <Label className="text-destructive">{error && error.message}</Label>
                 </div>
                 <div className="w-1/2 flex flex-col gap-2">
                     <Label>Appointment Date</Label>

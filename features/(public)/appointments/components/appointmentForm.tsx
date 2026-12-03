@@ -58,7 +58,7 @@ const ApplicationForm = ({ dialogTrigger, setDialogTrigger, refetch }: { dialogT
                         <DoctorName />
                         <Reason />
                         <div className="flex flex-col justify-center items-start gap-2">
-                            <Button disabled={submitting} className={`w-full rounded-md bg-accent hover:bg-accent/95 cursor-pointer`} type="submit">
+                            <Button disabled={submitting} className={`w-full rounded-md bg-accent text-accent-foreground hover:bg-accent/95 cursor-pointer`} type="submit">
                                 Submit
                             </Button>
                         </div>

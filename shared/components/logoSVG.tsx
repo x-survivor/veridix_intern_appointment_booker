@@ -1,7 +1,7 @@
 const Logo = ({ className }: { className?: string | "" }) => {
     const logoPrimary = "var(--foreground)";
     const logoblue = "var(--primary)";
-    const logoorange = "#F97316";
+    const logoorange = "var(--accent)";
     return (
         <svg
             xmlns="http://www.w3.org/2000/svg"

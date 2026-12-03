@@ -2,7 +2,6 @@ import { cn } from "@/shared/lib/utils"
 import { Label } from "./ui/label"
 import { appointment } from "../constants/types/appointmentType"
 import { updateStatus } from "@/features/(public)/appointments/services/updateStatus"
-import { alphabetColors } from "@/shared/constants/alphabetColor";
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/shared/components/ui/select";
 
 const AppointmentCard = ({ data, refetch }: { data: appointment, refetch: () => Promise<void> }) => {
@@ -13,14 +12,12 @@ const AppointmentCard = ({ data, refetch }: { data: appointment, refetch: () => 
         });
         return formattedWords.join(" ");
     }
-    const patient_initials = data.patient_name[0]?.toUpperCase() as keyof typeof alphabetColors
+    const patient_initials = data.patient_name[0]?.toUpperCase()
     return (
         <>
-            <td className="flex w-8 shrink-0 text-background">
-                <span style={{
-                    backgroundColor: alphabetColors[patient_initials]
-                }}
-                    className="w-8 aspect-square flex justify-center items-center rounded-full font-bold"
+            <td className="flex w-8 shrink-0 text-primary-foreground">
+                <span
+                    className="w-8 aspect-square flex justify-center items-center rounded-full bg-primary font-bold"
                 >
                     {patient_initials}
                 </span>
@@ -47,10 +44,10 @@ const AppointmentCard = ({ data, refetch }: { data: appointment, refetch: () => 
                             updateStatus(data.id, value, refetch)
                         }
                     }} defaultValue={data.status}>
-                        <SelectTrigger className={cn("w-1/2 flex justify-center items-center rounded-md border border-black/30 p-2 cursor-pointer",
-                            data.status == "booked" && "bg-status-booked/5",
-                            data.status == "cancelled" && "bg-status-cancelled/5",
-                            data.status == "completed" && "bg-status-completed/5",
+                        <SelectTrigger className={cn("w-1/2 flex justify-center items-center rounded-md border border-input p-2 cursor-pointer",
+                            data.status == "booked" && "bg-status-booked/10",
+                            data.status == "cancelled" && "bg-status-cancelled/10",
+                            data.status == "completed" && "bg-status-completed/10",
                         )}>
                             <SelectValue placeholder={formatString(data.status)} />
                         </SelectTrigger>
@@ -64,9 +61,9 @@ const AppointmentCard = ({ data, refetch }: { data: appointment, refetch: () => 
             </td>
             <td className="flex min-w-0 flex-1 items-center justify-evenly font-semibold">
                 <Label className={cn("px-2 py-1",
-                    data.status == "booked" && "bg-status-booked rounded-full text-success-foreground",
-                    data.status == "cancelled" && "bg-status-cancelled rounded-full text-destructive-foreground",
-                    data.status == "completed" && "bg-status-completed rounded-full text-success-foreground",
+                    data.status == "booked" && "border border-status-booked/30 bg-status-booked/10 rounded-full text-status-booked",
+                    data.status == "cancelled" && "border border-status-cancelled/30 bg-status-cancelled/10 rounded-full text-status-cancelled",
+                    data.status == "completed" && "border border-status-completed/30 bg-status-completed/10 rounded-full text-status-completed",
                 )}>
                     {data.status}
                 </Label>

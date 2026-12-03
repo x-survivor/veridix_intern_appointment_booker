@@ -13,15 +13,16 @@ const ResponsiveAppointmentCard = ({data, refetch}: {data:appointment, refetch:(
             <CardContent className="w-full flex flex-col gap-4">
                 <article className="flex justify-between">
                     <div>
-                        <h6 className="text-xs text-black/50">Patient Name</h6>
+                        <h6 className="text-xs text-muted-foreground">Patient Name</h6>
                         <Label className="text-2xl font-bold">{data.patient_name}</Label>
                     </div>
                     <div>
                         <Label className={cn(
                             "px-2 py-0.5 rounded-full",
-                            data.status == "booked" && "bg-status-booked text-background border border-blue-600/50",
-                            data.status == "cancelled" && "bg-status-cancelled text-background border border-red-600/50",
-                            data.status == "completed" && "bg-status-completed text-background border border-green-600/50",
+                            "border",
+                            data.status == "booked" && "border-status-booked/30 bg-status-booked/10 text-status-booked",
+                            data.status == "cancelled" && "border-status-cancelled/30 bg-status-cancelled/10 text-status-cancelled",
+                            data.status == "completed" && "border-status-completed/30 bg-status-completed/10 text-status-completed",
                         )}>
                             {data.status}
                         </Label>
@@ -30,11 +31,11 @@ const ResponsiveAppointmentCard = ({data, refetch}: {data:appointment, refetch:(
                 <hr />
                 <article className="flex justify-between items-center">
                     <div>
-                        <h6 className="text-xs text-black/50">Doctor Name</h6>
+                        <h6 className="text-xs text-muted-foreground">Doctor Name</h6>
                         <Label className="text-md font-medium">{data.doctor_name}</Label>
                     </div>
                     <div>
-                        <h6 className="text-xs text-black/50 flex justify-end items-center">Date & Time</h6>
+                        <h6 className="text-xs text-muted-foreground flex justify-end items-center">Date & Time</h6>
                         <Label className="flex justify-end items-center">
                             {data.date}
                         </Label>
@@ -46,8 +47,8 @@ const ResponsiveAppointmentCard = ({data, refetch}: {data:appointment, refetch:(
                 <article className={cn("hidden gap-2",
                     data.status == "booked" && "flex"
                 )}>
-                    <Button onClick={()=>updateStatus(data.id, "cancelled", refetch)} className={"grow w-1/2 bg-gray-200 text-gray-800 rounded-md"}>Cancel</Button>
-                    <Button onClick={()=>updateStatus(data.id, "completed", refetch)} className={"grow w-1/2 bg-gray-800 rounded-md"}>Complete</Button>
+                    <Button onClick={()=>updateStatus(data.id, "cancelled", refetch)} className="grow w-1/2 rounded-md bg-destructive/10 text-destructive hover:bg-destructive/20">Cancel</Button>
+                    <Button onClick={()=>updateStatus(data.id, "completed", refetch)} className="grow w-1/2 rounded-md bg-success text-success-foreground hover:bg-success/90">Complete</Button>
                 </article>
             </CardContent>
         </Card>

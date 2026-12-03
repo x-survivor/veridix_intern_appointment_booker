@@ -29,8 +29,8 @@ const DoctorName = () => {
                     >
                         <SelectTrigger
                             onBlur={field.onBlur}
-                            className={cn("w-full border border-black/30 p-2 rounded-md",
-                                fieldState.error ? "border-red-600" : "border-black/30"
+                            className={cn("w-full border border-input p-2 rounded-md",
+                                fieldState.error && "border-destructive"
                             )}>
                             <SelectValue placeholder="Doctor Name" />
                         </SelectTrigger>
@@ -45,7 +45,7 @@ const DoctorName = () => {
                         </SelectContent>
                     </Select>
                     {fieldState.error && (
-                        <Label className="text-red-600">
+                        <Label className="text-destructive">
                             {fieldState.error.message}
                         </Label>
                     )}

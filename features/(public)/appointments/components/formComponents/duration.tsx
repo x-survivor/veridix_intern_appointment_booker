@@ -16,8 +16,8 @@ const Duration = () => {
                     <Label>Duration</Label>
                     <Input
                         type="number"
-                        className={cn("rounded-md px-2 border border-black/30 placeholder:text-black/20",
-                            error && "border-red-600"
+                        className={cn("rounded-md px-2 border border-input placeholder:text-muted-foreground",
+                            error && "border-destructive"
                         )}
                         placeholder="Duration"
                         min={15}
@@ -27,7 +27,7 @@ const Duration = () => {
                             required: { value: true, message: "Fill in Duration" }
                         })}
                     />
-                    <Label className="text-red-600">{error && error?.message}</Label>
+                    <Label className="text-destructive">{error && error?.message}</Label>
                 </div>
                 <div className="w-1/2 flex flex-col gap-2">
                     <Label>Appointment Time</Label>
@@ -44,13 +44,13 @@ const Duration = () => {
                                     min="09:00"
                                     max="17:00"
                                     onValueChange={field.onChange}
-                                    className={cn("border border-black/30 rounded-md",
-                                        fieldState.error && "border-red-600"
+                                    className={cn("border border-input rounded-md",
+                                        fieldState.error && "border-destructive"
                                     )}
                                 />
                                 {
                                     fieldState.error && (
-                                        <Label className="text-red-600">
+                                        <Label className="text-destructive">
                                             {fieldState.error.message}
                                         </Label>
                                     )

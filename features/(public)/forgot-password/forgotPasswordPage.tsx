@@ -36,14 +36,14 @@ const ForgotPasswordPage = () => {
                     <div className="w-35 h-20 lg:hidden flex">
                         <Logo />
                     </div>
-                    <p className="px-4 text-center md:w-1/2 flex justify-center items-center text-foreground text-2xl font-mono font-black">
+                    <p className="px-4 text-center md:w-1/2 flex justify-center items-center text-foreground text-2xl font-heading font-bold">
                         Caring for Your Health, When It Matters Most
                     </p>
                     <form className="w-full flex flex-col justify-center items-center gap-4" onSubmit={methods.handleSubmit(forgotPasswordFormSubmit)}>
                         <div className="w-full lg:w-2/3 flex flex-col gap-2 px-20">
                             <Label>Email</Label>
                             <Input
-                                className={cn("border border-foreground p-2 rounded-md w-full",
+                                className={cn("border border-input p-2 rounded-md w-full",
                                     error.email && "border-destructive"
                                 )}
                                 placeholder="Email"

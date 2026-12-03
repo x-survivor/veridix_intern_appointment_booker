@@ -135,7 +135,7 @@ const DesktopView = (
               </TableRow>
             ) : (
               filteredData.map((data) => (
-                <TableRow key={data.id} className="flex w-full items-center gap-x-3 border-b border-foreground/10">
+                <TableRow key={data.id} className="flex w-full items-center gap-x-3 border-b border-border/60">
                   <AppointmentCard data={data} refetch={refetch} />
                 </TableRow>
               ))
@@ -149,7 +149,7 @@ const DesktopView = (
           onClick={() => refetch(currentPage - 1)}
           variant="ghost"
           aria-label="Previous page"
-          className="aspect-square rounded-md p-1 text-foreground hover:cursor-pointer hover:bg-background hover:text-black/50"
+          className="aspect-square rounded-md p-1 text-foreground hover:cursor-pointer hover:bg-muted hover:text-muted-foreground"
         >
           <ChevronLeft />
         </Button>
@@ -160,8 +160,8 @@ const DesktopView = (
                 onClick={() => refetch(1)}
                 variant="ghost"
                 className={cn(
-                  "aspect-square cursor-pointer rounded-md border border-accent p-1",
-                  currentPage === 1 && "bg-accent text-sidebar hover:bg-accent/90 hover:text-sidebar",
+                  "aspect-square cursor-pointer rounded-md border border-border p-1 text-foreground hover:bg-muted",
+                  currentPage === 1 && "border-primary bg-primary text-primary-foreground hover:bg-primary/90",
                 )}
               >
                 1
@@ -176,8 +176,8 @@ const DesktopView = (
               onClick={() => refetch(page)}
               variant="ghost"
               className={cn(
-                "aspect-square cursor-pointer rounded-md p-1 text-foreground hover:bg-background",
-                currentPage === page && "bg-primary/10 shadow-sm shadow-black/30 hover:bg-sidebar",
+                "aspect-square cursor-pointer rounded-md border border-border p-1 text-foreground hover:bg-muted",
+                currentPage === page && "border-primary bg-primary text-primary-foreground hover:bg-primary/90",
               )}
             >
               {page}
@@ -191,8 +191,8 @@ const DesktopView = (
                 onClick={() => refetch(pages)}
                 variant="ghost"
                 className={cn(
-                  "aspect-square cursor-pointer rounded-md border border-accent p-1 text-accent hover:bg-accent hover:text-sidebar",
-                  currentPage === pages && "bg-accent text-sidebar hover:bg-foreground/90 hover:text-sidebar",
+                  "aspect-square cursor-pointer rounded-md border border-border p-1 text-foreground hover:bg-muted",
+                  currentPage === pages && "border-primary bg-primary text-primary-foreground hover:bg-primary/90",
                 )}
               >
                 {pages}
@@ -204,7 +204,7 @@ const DesktopView = (
           onClick={() => refetch(currentPage + 1)}
           variant="ghost"
           aria-label="Next page"
-          className="aspect-square rounded-md p-1 text-foreground hover:cursor-pointer hover:bg-background hover:text-black/50"
+          className="aspect-square rounded-md p-1 text-foreground hover:cursor-pointer hover:bg-muted hover:text-muted-foreground"
         >
           <ChevronRight />
         </Button>

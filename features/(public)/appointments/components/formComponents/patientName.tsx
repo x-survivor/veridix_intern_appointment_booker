@@ -14,8 +14,8 @@ const PatientName = () => {
             <Label>Patient Name</Label>
             <Input
                 type="text"
-                className={cn("rounded-md px-2 border border-black/30 placeholder:text-black/20",
-                    error && "border-red-600"
+                className={cn("rounded-md px-2 border border-input placeholder:text-muted-foreground",
+                    error && "border-destructive"
                 )}
                 placeholder="Bilal"
                 {...register("patient_name", {
@@ -26,7 +26,7 @@ const PatientName = () => {
                     required: { value: true, message: "Patient name is required" }
                 })}
             />
-            <Label className="text-red-600">{error && error?.message}</Label>
+            <Label className="text-destructive">{error && error?.message}</Label>
         </div>
     )
 }
