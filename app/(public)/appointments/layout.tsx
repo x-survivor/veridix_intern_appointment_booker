@@ -11,8 +11,8 @@ export default function AppointmentLayout({ children }: { children: React.ReactN
     return (
         <>
             <Header />
-            <section className="w-full">
-                <header className="w-full h-20 px-6 flex justify-between items-center">
+            <section className="flex h-screen min-h-0 min-w-0 flex-1 flex-col">
+                <header className="flex h-20 w-full shrink-0 items-center justify-between px-6">
                     <Logo className="w-25" />
                     <div onClick={() => setSearchDialogTrigger(true)} className="w-1/4 flex justify-between items-center lg:border border-foreground rounded-full p-2 gap-2 cursor-text">
                         <span className="hidden lg:block lg:w-[90%] border-0 px-2">Search</span>
@@ -28,4 +28,4 @@ export default function AppointmentLayout({ children }: { children: React.ReactN
             <ResponsiveHeader />
         </>
     )
-} 
+}

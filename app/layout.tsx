@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Geist, Geist_Mono, Noto_Sans, Playfair_Display } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/shared/lib/utils";
@@ -36,17 +37,15 @@ export const metadata: Metadata = {
     ]
   }
 };
-
 export default function RootLayout({ children }: LayoutProps<"/">) {
+
   return (
     <html
       lang="en"
       className={cn("h-full", "antialiased", geistSans.variable, geistMono.variable, "font-sans", notoSans.variable, playfairDisplayHeading.variable)}
     >
-      <body className="min-h-full flex flex-col lg:flex-row max-h-screen">
-        <ReduxStoreProvider>
-          {children}
-        </ReduxStoreProvider>
+      <body className="dark min-h-full flex flex-col lg:flex-row max-h-screen">
+        {children}
       </body>
     </html>
   );

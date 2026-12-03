@@ -26,13 +26,18 @@ const ApplicationForm = ({ dialogTrigger, setDialogTrigger, refetch }: { dialogT
     const submitting = methods.formState.isSubmitting;
     const { reset } = methods;
 
+    const handleDialogClose = () => {
+        setDialogTrigger(false);
+        reset(initialValues);
+    }
+
     const onSubmit = async (data: appointmentFormType) => {
         try {
             await SubmitForm(data);
             data = initialValues;
             setDialogTrigger(false);
             await refetch();
-            reset();
+            reset(initialValues);
 
         } catch (error) {
             console.error("Appointment submission failed:", error);
@@ -41,7 +46,7 @@ const ApplicationForm = ({ dialogTrigger, setDialogTrigger, refetch }: { dialogT
 
     return (
         <FormProvider {...methods}>
-            <Dialog open={dialogTrigger} onOpenChange={() => setDialogTrigger(false)}>
+            <Dialog open={dialogTrigger} onOpenChange={handleDialogClose}>
                 <DialogContent className="rounded-2xl absolute bg-background text-foreground">
                     <DialogHeader>
                         <DialogTitle>Appointment Form</DialogTitle>

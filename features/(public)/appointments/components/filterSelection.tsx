@@ -20,7 +20,7 @@ const FilterSelection = ({ filter, setFilter, data, title }: { filter: string, s
                     <Filter /> <SelectValue className="text-xs" placeholder={`FILTER BY ${title.toUpperCase()}`} />
                 </SelectTrigger>
             </div>
-            <SelectContent className="rounded-md sticky top-0">
+            <SelectContent alignItemWithTrigger={false} className="rounded-md sticky top-0">
                 <SelectGroup>
                     {data && data.map((item) => (
                         <SelectItem className="rounded-md" key={item.name} value={item.name}>

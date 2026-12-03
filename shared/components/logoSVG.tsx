@@ -1,10 +1,6 @@
 const Logo = ({ className }: { className?: string | "" }) => {
-    const darkMode = className?.match(/dark:\w+-\w+/);
-    // const property = className?.match(/dark:\w+-\w+/)?.map((data)=>(
-    //     data?.replace(/dark:/, "")
-    // ));
-    const logoPrimary = darkMode?.[0] == "dark" ? "#f1f5f9" : "#172554";
-    const logoblue = "#1D4ED8";
+    const logoPrimary = "var(--foreground)";
+    const logoblue = "var(--primary)";
     const logoorange = "#F97316";
     return (
         <svg
@@ -82,4 +78,4 @@ const Logo = ({ className }: { className?: string | "" }) => {
     )
 }
 
-export default Logo 
+export default Logo

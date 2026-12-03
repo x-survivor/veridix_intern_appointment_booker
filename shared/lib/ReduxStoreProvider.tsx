@@ -6,20 +6,23 @@ import { makeStore, AppStore } from "./ReduxStore";
 
 export default function ReduxStoreProvider({
   children,
+  fallback,
 }: {
   children: React.ReactNode;
+  fallback: React.ReactNode;
 }) {
   const [storeInstance, setStoreInstance] = useState<AppStore | null>(null);
 
   useEffect(() => {
-    const setInstance = () => {
+    const timeoutId = window.setTimeout(() => {
       setStoreInstance(makeStore());
-    }
-    setInstance();
+    }, 0);
+
+    return () => window.clearTimeout(timeoutId);
   }, []);
 
   if (!storeInstance) {
-    return null;
+    return fallback;
   }
 
   return <Provider store={storeInstance}>{children}</Provider>;

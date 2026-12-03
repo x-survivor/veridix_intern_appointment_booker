@@ -1,6 +1,6 @@
 import { useFormContext, Controller } from "react-hook-form";
 import { format } from "date-fns";
-
+import { useState } from "react";
 import {
     Popover,
     PopoverContent,
@@ -18,6 +18,8 @@ import { appointmentFormType } from "@/shared/constants/types/appointmentFormTyp
 const DatePicker = ({ trigger, setTrigger }: { trigger: boolean, setTrigger: (arg0: boolean) => void }) => {
 
     const { control } = useFormContext<appointmentFormType>();
+    const [month, setMonth] = useState(new Date());
+
 
     return (
         <Controller
@@ -47,8 +49,11 @@ const DatePicker = ({ trigger, setTrigger }: { trigger: boolean, setTrigger: (ar
                                 selected={field.value ? new Date(field.value) : undefined}
                                 onSelect={field.onChange}
                                 defaultMonth={field.value ? new Date(field.value) : undefined}
+                                month={month}
+                                onMonthChange={setMonth}
                                 disabled={[
-                                    { before: new Date(new Date().setHours(0, 0, 0, 0)) },
+                                    (date) => date.getMonth() !== month.getMonth() ||
+                                        date.getFullYear() !== month.getFullYear(),
                                     { dayOfWeek: [0] }
                                 ]}
                                 captionLayout="dropdown"

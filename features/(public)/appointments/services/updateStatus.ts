@@ -3,7 +3,7 @@ import { toast } from "sonner";
 
 const updateStatus = async (
   id: string,
-  status: "cancelled" | "completed",
+  status: "cancelled" | "completed" | "booked",
   refetch: () => Promise<void>,
 ) => {
   if (!status) {

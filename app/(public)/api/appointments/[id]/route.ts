@@ -43,7 +43,7 @@ export async function PATCH(
   try {
     const { status } = z
       .object({
-        status: z.enum(["completed", "cancelled"], {
+        status: z.enum(["completed", "cancelled", "booked"], {
           message: "Invalid Status Type",
         }),
       })
@@ -64,18 +64,8 @@ export async function PATCH(
       );
     }
 
-    if (rows[0].status !== "booked") {
-      return res.json(
-        {
-          success: false,
-          message: "Only booked appointments can be updated",
-        },
-        { status: 409 },
-      );
-    }
-
     const [result] = await db.execute<ResultSetHeader>(
-      "UPDATE appointments SET status = ? WHERE id = ? AND status = 'booked'",
+      "UPDATE appointments SET status = ? WHERE id = ?",
       [status, id],
     );
 
