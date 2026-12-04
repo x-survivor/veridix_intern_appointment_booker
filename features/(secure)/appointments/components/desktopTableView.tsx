@@ -1,6 +1,6 @@
 import { cn } from "@/shared/lib/utils";
 import { Dispatch, SetStateAction } from "react";
-import { Plus, RefreshCw, ChevronRight, ChevronLeft, RotateCcw } from "lucide-react";
+import { Plus, RefreshCw, ChevronRight, ChevronLeft, RotateCw } from "lucide-react";
 
 import { Button } from "@/shared/components/ui/button";
 import {
@@ -11,6 +11,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/shared/components/ui/table";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/components/ui/select";
 
 import { DatePicker } from "@/shared/components/datePicker";
 import { AppointmentCard } from "@/shared/components/appointmendCard";
@@ -45,7 +46,7 @@ const DesktopView = (
     onCreateAppointment: () => void;
     onEditAppointment: (data: appointment) => void;
     setFilter: Dispatch<SetStateAction<filter>>;
-    refetch: (page?: number) => Promise<void>;
+    refetch: (page?: number, limit?: number) => Promise<void>;
     pages: number;
     currentPage: number;
   },
@@ -64,8 +65,8 @@ const DesktopView = (
     (value, key) => value === Object.values(filter)[key],
   );
   return (
-    <section className="hidden min-h-0 flex-col gap-3 rounded-xl bg-sidebar px-4 py-3 shadow-sm lg:mb-5 lg:flex lg:flex-1 2xl:mt-5">
-      <div className="flex shrink-0 items-center justify-between gap-4">
+    <section className="hidden min-h-0 flex-col gap-3 rounded-xl bg-sidebar py-3 shadow-sm lg:mb-5 lg:flex lg:flex-1 2xl:mt-5">
+      <div className="flex shrink-0 items-center justify-between gap-4 px-4">
         <div className="flex items-center gap-3 whitespace-nowrap font-bold lg:text-xl">
           <h1>Appointments Table</h1>
           <Button
@@ -82,7 +83,7 @@ const DesktopView = (
             disabled={isFilterInitial}
             className={cn("cursor-pointer rounded-md")}
           >
-            <RotateCcw className="mr-2 h-4 w-4" />
+            <RotateCw className="mr-2 h-4 w-4" />
             Reset
           </Button>
         </div>
@@ -112,18 +113,18 @@ const DesktopView = (
       <Table className="w-full shrink-0">
         <TableHeader className="bg-sidebar">
           <TableRow className="flex w-full items-center gap-x-3 bg-background font-bold hover:bg-background">
-            <TableHead className="flex w-8 shrink-0 justify-center px-0 text-center font-bold" aria-label="Patient initials" />
-            <TableHead className="flex min-w-0 flex-2 px-0 items-center font-bold text-lg text-foreground">Patient Name</TableHead>
+            <TableHead className="flex w-8 shrink-0 justify-center px-2 text-center font-bold" aria-label="Patient initials" />
+            <TableHead className="flex min-w-0 flex-2 px-2 items-center font-bold text-lg text-foreground">Patient Name</TableHead>
             <TableHead className="flex min-w-0 flex-2 px-0 items-center font-bold text-foreground">Appointment Date</TableHead>
             <TableHead className="flex min-w-0 flex-1 justify-center items-center px-0 text-center font-bold text-foreground">Start Time</TableHead>
             <TableHead className="flex min-w-0 flex-2 justify-center items-center px-0 text-center font-bold text-foreground">Doctor Name</TableHead>
-            <TableHead className="flex min-w-0 flex-[1.5] justify-center items-center px-0 text-center font-bold text-foreground">Action</TableHead>
-            <TableHead className="flex min-w-0 flex-[1.1] justify-center items-center px-0 text-center font-bold text-foreground">Status</TableHead>
+            <TableHead className="flex min-w-0 flex-[1.2] justify-center items-center px-0 text-center font-bold text-foreground">Action</TableHead>
+            <TableHead className="flex min-w-0 flex-[1.3] justify-center items-center px-1 text-center font-bold text-foreground">Status</TableHead>
           </TableRow>
         </TableHeader>
       </Table>
 
-      <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden scrollbar-thin scrollbar-track-sidebar scrollbar-thumb-foreground">
+      <div className="min-h-0 px-4 flex-1 overflow-y-auto overflow-x-hidden scrollbar-thin scrollbar-track-sidebar scrollbar-thumb-foreground">
         <Table className="w-full">
           <TableBody className="flex w-full flex-col">
             {loading ? (
@@ -161,70 +162,90 @@ const DesktopView = (
         </Table>
       </div>
 
-      <nav aria-label="Appointment pages" className="flex flex-wrap items-center justify-center gap-2 p-2">
-        <Button
-          onClick={() => refetch(currentPage - 1)}
-          variant="ghost"
-          aria-label="Previous page"
-          className="aspect-square rounded-md p-1 text-foreground hover:cursor-pointer hover:bg-muted hover:text-muted-foreground"
-        >
-          <ChevronLeft />
-        </Button>
-        <div className="flex items-center justify-center gap-2">
-          {startPage > 1 && (
-            <>
+      <nav aria-label="Appointment pages" className="flex items-center justify-between gap-2 px-4">
+        <div className="navButtons flex">
+          <Button
+            onClick={() => refetch(currentPage - 1)}
+            variant="ghost"
+            aria-label="Previous page"
+            className="aspect-square rounded-md p-1 text-foreground hover:cursor-pointer hover:bg-muted hover:text-muted-foreground"
+          >
+            <ChevronLeft />
+          </Button>
+          <div className="flex items-center justify-center gap-2">
+            {startPage > 1 && (
+              <>
+                <Button
+                  onClick={() => refetch(1)}
+                  variant="ghost"
+                  className={cn(
+                    "aspect-square cursor-pointer rounded-md border border-border p-1 text-foreground hover:bg-muted",
+                    currentPage === 1 && "border-primary bg-primary text-primary-foreground hover:bg-primary/90",
+                  )}
+                >
+                  1
+                </Button>
+                {startPage > 2 && <span>...</span>}
+              </>
+            )}
+
+            {pageNumbers.map((page) => (
               <Button
-                onClick={() => refetch(1)}
+                key={page}
+                onClick={() => refetch(page)}
                 variant="ghost"
                 className={cn(
                   "aspect-square cursor-pointer rounded-md border border-border p-1 text-foreground hover:bg-muted",
-                  currentPage === 1 && "border-primary bg-primary text-primary-foreground hover:bg-primary/90",
+                  currentPage === page && "border-primary bg-primary text-primary-foreground hover:bg-primary/90",
                 )}
               >
-                1
+                {page}
               </Button>
-              {startPage > 2 && <span>...</span>}
-            </>
-          )}
+            ))}
 
-          {pageNumbers.map((page) => (
-            <Button
-              key={page}
-              onClick={() => refetch(page)}
-              variant="ghost"
-              className={cn(
-                "aspect-square cursor-pointer rounded-md border border-border p-1 text-foreground hover:bg-muted",
-                currentPage === page && "border-primary bg-primary text-primary-foreground hover:bg-primary/90",
-              )}
-            >
-              {page}
-            </Button>
-          ))}
-
-          {endPage < pages && (
-            <>
-              {endPage < pages - 1 && <span>...</span>}
-              <Button
-                onClick={() => refetch(pages)}
-                variant="ghost"
-                className={cn(
-                  "aspect-square cursor-pointer rounded-md border border-border p-1 text-foreground hover:bg-muted",
-                  currentPage === pages && "border-primary bg-primary text-primary-foreground hover:bg-primary/90",
-                )}
-              >
-                {pages}
-              </Button>
-            </>
-          )}
+            {endPage < pages && (
+              <>
+                {endPage < pages - 1 && <span>...</span>}
+                <Button
+                  onClick={() => refetch(pages)}
+                  variant="ghost"
+                  className={cn(
+                    "aspect-square cursor-pointer rounded-md border border-border p-1 text-foreground hover:bg-muted",
+                    currentPage === pages && "border-primary bg-primary text-primary-foreground hover:bg-primary/90",
+                  )}
+                >
+                  {pages}
+                </Button>
+              </>
+            )}
+          </div>
+          <Button
+            onClick={() => refetch(currentPage + 1)}
+            variant="ghost"
+            aria-label="Next page"
+            className="aspect-square rounded-md p-1 text-foreground hover:cursor-pointer hover:bg-muted hover:text-muted-foreground"
+          >
+            <ChevronRight />
+          </Button>
         </div>
-        <Button
-          onClick={() => refetch(currentPage + 1)}
-          variant="ghost"
-          aria-label="Next page"
-          className="aspect-square rounded-md p-1 text-foreground hover:cursor-pointer hover:bg-muted hover:text-muted-foreground"
-        >
-          <ChevronRight />
-        </Button>
+        <div className="limitSelector mr-2">
+            <Select
+              defaultValue="20"
+              onValueChange={(value) => {
+                if (value !== null) refetch(1, parseInt(value, 10));
+              }}
+            >
+              <SelectTrigger>
+                <SelectValue placeholder="Rows per page"/>
+              </SelectTrigger>
+              <SelectContent className="w-20 rounded-md">
+                <SelectItem className={"w-20"} value="10">10</SelectItem>
+                <SelectItem className={"w-20"} value="20">20</SelectItem>
+                <SelectItem className={"w-20"} value="50">50</SelectItem>
+                <SelectItem className={"w-20"} value="100">100</SelectItem>
+              </SelectContent>
+            </Select>
+        </div>
       </nav>
     </section>
   );

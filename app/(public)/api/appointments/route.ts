@@ -15,7 +15,7 @@ export async function GET(req: NextRequest) {
     //pagination
     const rawPage = Number(searchParams.get("page"));
     const page = Number.isInteger(rawPage) && rawPage > 0 ? rawPage : 1;
-    const limit = 20;
+    const limit = searchParams.get("limit") ? parseInt(searchParams.get("limit") as string, 10) : 20;
     const offset = (page - 1) * limit;
 
     //filteration
