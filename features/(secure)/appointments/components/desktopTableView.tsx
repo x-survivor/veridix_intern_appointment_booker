@@ -37,6 +37,7 @@ const DesktopView = (
     error,
     refetch,
     pages,
+    pageLimit,
     currentPage,
   }: {
     filter: filter;
@@ -48,9 +49,11 @@ const DesktopView = (
     setFilter: Dispatch<SetStateAction<filter>>;
     refetch: (page?: number, limit?: number) => Promise<void>;
     pages: number;
+    pageLimit: { value: number; setValue: Dispatch<SetStateAction<number>> };
     currentPage: number;
   },
 ) => {
+  const { value: limit, setValue: setLimit } = pageLimit;
   const visiblePages = 5;
   const startPage = Math.max(
     1,
@@ -70,7 +73,7 @@ const DesktopView = (
         <div className="flex items-center gap-3 whitespace-nowrap font-bold lg:text-xl">
           <h1>Appointments Table</h1>
           <Button
-            onClick={() => refetch()}
+            onClick={() => refetch(1, limit)}
             variant="ghost"
             aria-label="Refresh appointments"
             className="aspect-square rounded-full p-1 shadow-sm hover:cursor-pointer hover:bg-sidebar hover:shadow-md"
@@ -81,9 +84,9 @@ const DesktopView = (
             onClick={() => setFilter(InitalFilter)}
             variant="ghost"
             disabled={isFilterInitial}
-            className={cn("cursor-pointer rounded-md")}
+            className={"cursor-pointer rounded-md bg-linear-to-t from-destructive/5 to-sidebar active:bg-sidebar border border-border"}
           >
-            <RotateCw className="mr-2 h-4 w-4" />
+            <RotateCw className="mr-2 h-auto w-4" />
             Reset
           </Button>
         </div>
@@ -115,7 +118,7 @@ const DesktopView = (
           <TableRow className="flex w-full items-center gap-x-3 bg-background font-bold hover:bg-background">
             <TableHead className="flex w-8 shrink-0 justify-center px-2 text-center font-bold" aria-label="Patient initials" />
             <TableHead className="flex min-w-0 flex-2 px-2 items-center font-bold text-lg text-foreground">Patient Name</TableHead>
-            <TableHead className="flex min-w-0 flex-2 px-0 items-center font-bold text-foreground">Appointment Date</TableHead>
+            <TableHead className="flex min-w-0 flex-[1.9] px-0 items-center font-bold text-foreground">Appointment Date</TableHead>
             <TableHead className="flex min-w-0 flex-1 justify-center items-center px-0 text-center font-bold text-foreground">Start Time</TableHead>
             <TableHead className="flex min-w-0 flex-2 justify-center items-center px-0 text-center font-bold text-foreground">Doctor Name</TableHead>
             <TableHead className="flex min-w-0 flex-[1.2] justify-center items-center px-0 text-center font-bold text-foreground">Action</TableHead>
@@ -165,9 +168,10 @@ const DesktopView = (
       <nav aria-label="Appointment pages" className="flex items-center justify-between gap-2 px-4">
         <div className="navButtons flex">
           <Button
-            onClick={() => refetch(currentPage - 1)}
+            onClick={() => refetch(currentPage - 1, limit)}
             variant="ghost"
             aria-label="Previous page"
+            disabled={currentPage === 1}
             className="aspect-square rounded-md p-1 text-foreground hover:cursor-pointer hover:bg-muted hover:text-muted-foreground"
           >
             <ChevronLeft />
@@ -176,7 +180,7 @@ const DesktopView = (
             {startPage > 1 && (
               <>
                 <Button
-                  onClick={() => refetch(1)}
+                  onClick={() => refetch(1, limit)}
                   variant="ghost"
                   className={cn(
                     "aspect-square cursor-pointer rounded-md border border-border p-1 text-foreground hover:bg-muted",
@@ -192,7 +196,7 @@ const DesktopView = (
             {pageNumbers.map((page) => (
               <Button
                 key={page}
-                onClick={() => refetch(page)}
+                onClick={() => refetch(page, limit)}
                 variant="ghost"
                 className={cn(
                   "aspect-square cursor-pointer rounded-md border border-border p-1 text-foreground hover:bg-muted",
@@ -220,31 +224,32 @@ const DesktopView = (
             )}
           </div>
           <Button
-            onClick={() => refetch(currentPage + 1)}
+            onClick={() => refetch(currentPage + 1, limit)}
             variant="ghost"
             aria-label="Next page"
+            disabled={currentPage === pages}
             className="aspect-square rounded-md p-1 text-foreground hover:cursor-pointer hover:bg-muted hover:text-muted-foreground"
           >
             <ChevronRight />
           </Button>
         </div>
         <div className="limitSelector mr-2">
-            <Select
-              defaultValue="20"
-              onValueChange={(value) => {
-                if (value !== null) refetch(1, parseInt(value, 10));
-              }}
-            >
-              <SelectTrigger>
-                <SelectValue placeholder="Rows per page"/>
-              </SelectTrigger>
-              <SelectContent className="w-20 rounded-md">
-                <SelectItem className={"w-20"} value="10">10</SelectItem>
-                <SelectItem className={"w-20"} value="20">20</SelectItem>
-                <SelectItem className={"w-20"} value="50">50</SelectItem>
-                <SelectItem className={"w-20"} value="100">100</SelectItem>
-              </SelectContent>
-            </Select>
+          <Select
+            defaultValue="20"
+            onValueChange={(value) => {
+              if (value !== null) { refetch(1, parseInt(value, 10)); setLimit(parseInt(value, 10)); };
+            }}
+          >
+            <SelectTrigger>
+              <SelectValue placeholder="Rows per page" />
+            </SelectTrigger>
+            <SelectContent className="w-20 rounded-md">
+              <SelectItem className={"w-20"} value="10">10</SelectItem>
+              <SelectItem className={"w-20"} value="20">20</SelectItem>
+              <SelectItem className={"w-20"} value="50">50</SelectItem>
+              <SelectItem className={"w-20"} value="100">100</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
       </nav>
     </section>

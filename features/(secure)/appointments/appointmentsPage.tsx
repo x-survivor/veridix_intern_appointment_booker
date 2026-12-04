@@ -17,6 +17,7 @@ import { appointment } from "@/shared/constants/types/appointmentType";
 const AppointmentPage = () => {
     const [dialogTrigger, setDialogTrigger] = useState(false);
     const [filterDialog, setFilterDialog] = useState(false);
+    const [pageLimit, setPageLimit] = useState<number>(20);
     const [appointmentToEdit, setAppointmentToEdit] = useState<appointment | null>(null);
     const [filter, setFilter] = useState<filter>(InitalFilter);
     const { filteredData, loading, error, refetch, pages, statistics, currentPage } = useData(filter);
@@ -63,6 +64,7 @@ const AppointmentPage = () => {
                 error={error}
                 refetch={refetch}
                 pages={pages}
+                pageLimit={{ value: pageLimit, setValue: setPageLimit }}
                 currentPage={currentPage}
             />
 
