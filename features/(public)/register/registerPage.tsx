@@ -1,5 +1,4 @@
 "use client";
-import { useState } from "react";
 import { useForm, FormProvider } from "react-hook-form";
 import { cn } from "@/shared/lib/utils";
 import { Input } from "@/shared/components/ui/input";
@@ -21,7 +20,6 @@ type RegisterFormValues = {
 };
 
 const RegisterPage = () => {
-    const [submitted, setSubmitted] = useState(false);
     const methods = useForm<RegisterFormValues>({
         defaultValues: { name: "", email: "", password: "", confirmPassword: "" },
         mode: "onBlur"
@@ -38,12 +36,10 @@ const RegisterPage = () => {
             });
             const result = await response.data;
             if (result.success) {
-                setSubmitted(true);
                 reset({ name: "", email: "", password: "", confirmPassword: "" });
             }
             toast.success("Account created successfully! Go to Login to access your account.");
         } catch (error) {
-            setSubmitted(false);
             if (axios.isAxiosError(error) && error.response) {
                 toast.error(error.response.data.error || "Unable to create account.");
             } else {
