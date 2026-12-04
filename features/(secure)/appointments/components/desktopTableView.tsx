@@ -1,6 +1,6 @@
 import { cn } from "@/shared/lib/utils";
 import { Dispatch, SetStateAction } from "react";
-import { Plus, RefreshCw, ChevronRight, ChevronLeft } from "lucide-react";
+import { Plus, RefreshCw, ChevronRight, ChevronLeft, RotateCcw } from "lucide-react";
 
 import { Button } from "@/shared/components/ui/button";
 import {
@@ -79,8 +79,10 @@ const DesktopView = (
           <Button
             onClick={() => setFilter(InitalFilter)}
             variant="ghost"
-            className={cn("cursor-pointer rounded-md", isFilterInitial && "hidden")}
+            disabled={isFilterInitial}
+            className={cn("cursor-pointer rounded-md")}
           >
+            <RotateCcw className="mr-2 h-4 w-4" />
             Reset
           </Button>
         </div>

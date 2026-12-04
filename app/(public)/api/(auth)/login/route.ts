@@ -6,7 +6,6 @@ import { RowDataPacket } from "mysql2";
 import { setCookie } from "@/shared/utils/cookies";
 import {
   ACCESS_TOKEN_COOKIE,
-  ACCESS_TOKEN_TTL_SECONDS,
   createAccessToken,
   createRefreshToken,
   REFRESH_TOKEN_COOKIE,
@@ -59,13 +58,17 @@ export const POST = async (req: NextRequest) => {
     const refreshToken = createRefreshToken(authenticatedUser);
 
     await setCookie(ACCESS_TOKEN_COOKIE, accessToken, {
-      maxAge: ACCESS_TOKEN_TTL_SECONDS,
+      maxAge: 0,
     });
     await setCookie(REFRESH_TOKEN_COOKIE, refreshToken, {
       maxAge: REFRESH_TOKEN_TTL_SECONDS,
     });
 
-    return NextResponse.json({ success: true, message: "Login successful" });
+    return NextResponse.json({
+      success: true,
+      message: "Login successful",
+      accessToken,
+    });
   } catch (error) {
     console.error("Login failed:", error);
     return NextResponse.json({ success: false, error: "Failed to login" }, { status: 500 });

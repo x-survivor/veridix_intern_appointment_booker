@@ -1,9 +1,10 @@
 import { filter } from "@/shared/constants/types/filterType";
 import axios from "axios";
+import { api } from "@/shared/lib/axiosInstance/api";
 
 export default async function getAllData(pageNumber?: number | 1, filter?: filter) {
   try {
-    const response = await axios.get("/api/appointments", {
+    const response = await api.get("/api/appointments", {
       params: {
         page: pageNumber,
         doctor: filter?.filterByDoctor,

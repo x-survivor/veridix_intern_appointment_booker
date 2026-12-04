@@ -1,6 +1,7 @@
 import { format, isValid, parse } from "date-fns";
 import axios from "axios";
 import { toast } from "sonner";
+import { api } from "@/shared/lib/axiosInstance/api";
 import { useForm, FormProvider } from "react-hook-form"
 
 import {
@@ -122,7 +123,7 @@ const ApplicationForm = ({ dialogTrigger, setDialogTrigger, refetch, appointment
                     return;
                 }
 
-                await axios.patch(`/api/appointments/${appointmentToEdit.id}`, changedValues);
+                await api.patch(`/api/appointments/${appointmentToEdit.id}`, changedValues);
                 toast.success("Appointment updated successfully.");
             } else {
                 await SubmitForm(data);

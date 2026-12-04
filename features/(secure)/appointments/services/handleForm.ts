@@ -2,6 +2,7 @@ import { format } from "date-fns";
 import { appointmentFormType } from "@/shared/constants/types/appointmentFormType";
 import axios from "axios";
 import { toast } from "sonner";
+import { api } from "@/shared/lib/axiosInstance/api";
 
 const SubmitForm = async (data: appointmentFormType) => {
   const [hours, minutes] = data.start_time.split(":");
@@ -19,7 +20,7 @@ const SubmitForm = async (data: appointmentFormType) => {
     reason: data.reason,
   };
   try {
-    const response = await axios.post("/api/appointments", AppointSubmitData);
+    const response = await api.post("/api/appointments", AppointSubmitData);
     toast.success("Appointment recorded successfully", response.data.id);
     
   } catch (error) {

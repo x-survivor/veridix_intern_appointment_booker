@@ -1,5 +1,6 @@
 import axios from "axios";
 import { toast } from "sonner";
+import { api } from "@/shared/lib/axiosInstance/api";
 
 const updateStatus = async (
   id: string,
@@ -10,7 +11,7 @@ const updateStatus = async (
     return;
   }
   try {
-    const response = await axios.patch(`api/appointments/${id}`, {
+    const response = await api.patch(`api/appointments/${id}`, {
       status: status,
     });
     const data = response.data;

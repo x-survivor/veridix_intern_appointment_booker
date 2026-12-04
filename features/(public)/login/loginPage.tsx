@@ -25,11 +25,15 @@ const LoginPage = () => {
         try {
             const response = await api.post("/api/login", values);
             const result = await response.data;
-            console.log("Login response:", result);
             if (!result.success) {
                 setSubmitError(result.error || "Unable to log in.");
                 return;
             }
+            if (typeof result.accessToken !== "string") {
+                setSubmitError("Login succeeded but no access token was returned.");
+                return;
+            }
+            window.localStorage.setItem("accessToken", result.accessToken);
             router.replace("/appointments");
             router.refresh();
         } catch (error) {
