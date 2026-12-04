@@ -9,6 +9,8 @@ import Logo from "@/shared/components/logoSVG";
 import { Hospital, HeartCrack, Heart, ArrowRight } from "lucide-react";
 import { useRouter } from "next/navigation";
 import axios from "axios";
+import { toast } from "sonner";
+import { Toaster } from "@/shared/components/ui/sonner";
 
 type RegisterFormValues = {
     name: string;
@@ -25,13 +27,8 @@ const RegisterPage = () => {
     });
     const { register, reset, getValues, formState } = methods;
     const error = formState.errors;
-    const [submitError, setSubmitError] = useState("");
 
     const registerFormSubmit = async (values: RegisterFormValues) => {
-        setSubmitted(true);
-        setSubmitError("");
-        reset({ name: "", email: "", password: "", confirmPassword: "" });
-
         try {
             const response = await axios.post("/api/register", {
                 name: values.name,
@@ -39,16 +36,17 @@ const RegisterPage = () => {
                 password: values.password
             });
             const result = await response.data;
-
-            setSubmitted(true);
-            if (!result.emailSent) {
-                setSubmitError("Account created, but the confirmation email could not be sent.");
+            if (result.success) {
+                setSubmitted(true);
+                reset({ name: "", email: "", password: "", confirmPassword: "" });
             }
+            toast.success("Account created successfully! Go to Login to access your account.");
         } catch (error) {
-            if(axios.isAxiosError(error) && error.response) {
-                setSubmitError(error.response.data.message || "Unable to create account.");
+            setSubmitted(false);
+            if (axios.isAxiosError(error) && error.response) {
+                toast.error(error.response.data.error || "Unable to create account.");
             } else {
-                setSubmitError(error instanceof Error ? error.message : "Unable to create account.");
+                toast.error(error instanceof Error ? error.message : "Unable to create account.");
             }
         }
     };
@@ -57,6 +55,7 @@ const RegisterPage = () => {
 
     return (
         <FormProvider {...methods}>
+            <Toaster position="top-right" richColors />
             <section className="w-full md:w-1/2 h-full flex flex-col justify-center items-center gap-10">
                 <div className="w-35 h-20 lg:hidden flex">
                     <Logo />
@@ -106,7 +105,7 @@ const RegisterPage = () => {
                                 pattern: {
                                     value: /^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)[A-Za-z\d]{6,}$/,
                                     message: "Password must contain at least one uppercase letter, one lowercase letter, and one number"
-                                }, 
+                                },
                                 required: { value: true, message: "Enter a password" }
                             })}
                         />
@@ -133,14 +132,11 @@ const RegisterPage = () => {
                         <Button type="submit" className="rounded-md bg-accent hover:bg-accent/90 cursor-pointer text-accent-foreground">
                             Create Account
                         </Button>
-                        {submitted && <Label className="text-center text-muted-foreground" role="status">{submitError || "Account created successfully. Check your email for confirmation."}</Label>}
-                        {submitError && !submitted && <Label className="text-center text-destructive" role="alert">{submitError}</Label>}
                     </div>
                 </form>
                 <div className="w-full group relative flex flex-col justify-center items-center">
                     <div className="w-1/5 inset fixed h-px bg-foreground"></div>
                     <Button onClick={() => router.push("/login")} className={"inset absolute bg-background text-foreground flex justify-center cursor-pointer hover:bg-background hover:text-accent/90"}>Login Instead</Button>
-
                 </div>
                 <div className="flex justify-center items-center w-1/2 gap-2 text-foreground">
                     <HeartCrack className="w-1/5 h-10" />

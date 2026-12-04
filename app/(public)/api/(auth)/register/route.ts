@@ -3,6 +3,8 @@ import { NextRequest, NextResponse } from "next/server";
 import db from "@/shared/lib/database/db";
 import { hashPassword } from "@/shared/lib/hashPassword";
 import { sendMail } from "@/shared/services/sentmail";
+import { welcomeEmailTemplate } from "@/shared/utils/email-templates/welcome";
+import { RowDataPacket } from "mysql2";
 
 export const POST = async (req: NextRequest) => {
   const id = crypto.randomUUID();
@@ -26,31 +28,41 @@ export const POST = async (req: NextRequest) => {
     });
     const { name, email, password } = await schema.parseAsync(body);
     const hashedPassword = await hashPassword(password);
-    await db.query(
+    const [existingUser] = await db.query<RowDataPacket[]>(
+      "SELECT * FROM users WHERE email = ?",
+      [email],
+    );
+    if (existingUser.length > 0) {
+      return NextResponse.json(
+        { success: false, error: "User already exists on this Email" },
+        { status: 409 },
+      );
+    }
+    await db.query<RowDataPacket[]>(
       "INSERT INTO users (id, name, email, password) VALUES (?, ?, ?, ?)",
       [id, name, email, hashedPassword],
     );
-
     let emailSent = true;
     try {
       await sendMail(
         email,
         "Account Creation",
-        `<b>Hello, ${name}</b><br/> Your account has been created successfully. <br/> Email: ${email}<br/>`,
+        welcomeEmailTemplate(name, email),
       );
     } catch (error) {
       emailSent = false;
-      console.error("Registration email failed:", error);
+      console.error("Sending email failed:", error);
     }
 
     return NextResponse.json({
+      success: true,
       message: "User created successfully",
       emailSent,
     });
   } catch (error) {
     console.error("Registration failed:", error);
     return NextResponse.json(
-      { error: "Failed to create user" },
+      { success: false, error: "Failed to create user" },
       { status: 500 },
     );
   }
