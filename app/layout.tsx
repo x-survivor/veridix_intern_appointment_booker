@@ -23,8 +23,8 @@ export const metadata: Metadata = {
       },
       {
         media: '(prefers-color-scheme: dark)',
-        url: '/clinio-logo.svg',
-        href: '/clinio-logo.svg',
+        url: '/clinio-logo-dark.svg',
+        href: '/clinio-logo-dark.svg',
       }
     ]
   }
