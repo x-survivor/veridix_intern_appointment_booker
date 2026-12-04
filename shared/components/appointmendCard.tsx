@@ -1,7 +1,7 @@
 import { cn } from "@/shared/lib/utils"
 import { Label } from "./ui/label"
 import { appointment } from "../constants/types/appointmentType"
-import { updateStatus } from "@/features/(public)/appointments/services/updateStatus"
+import { updateStatus } from "@/features/(secure)/appointments/services/updateStatus"
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/shared/components/ui/select";
 
 const AppointmentCard = ({ data, refetch }: { data: appointment, refetch: () => Promise<void> }) => {

@@ -3,7 +3,7 @@ import { Card, CardContent } from "@/shared/components/ui/card"
 import { Label } from "@/shared/components/ui/label";
 import { Button } from "@/shared/components/ui/button";
 import { cn } from "@/shared/lib/utils"
-import { updateStatus } from "@/features/(public)/appointments/services/updateStatus";
+import { updateStatus } from "@/features/(secure)/appointments/services/updateStatus";
 
 
 const ResponsiveAppointmentCard = ({data, refetch}: {data:appointment, refetch:()=>Promise<void>}) => {

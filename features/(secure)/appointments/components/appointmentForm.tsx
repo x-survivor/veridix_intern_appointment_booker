@@ -8,7 +8,6 @@ import {
 } from "@/shared/components/ui/dialog";
 import { Button } from "@/shared/components/ui/button";
 
-import { useAppSelector } from "@/shared/hooks/ReduxCustomHooks";
 import { appointmentFormType } from "@/shared/constants/types/appointmentFormType";
 
 import { PatientName } from "./formComponents/patientName";
@@ -19,9 +18,17 @@ import { DoctorName } from "./formComponents/doctorName";
 import { SubmitForm } from "../services/handleForm";
 import { Reason } from "./formComponents/reason";
 
+const initialValues: appointmentFormType = {
+    doctor_name: "",
+    patient_name: "",
+    patient_phone: "",
+    date: "",
+    start_time: "",
+    duration: 15,
+    reason: "",
+};
 
 const ApplicationForm = ({ dialogTrigger, setDialogTrigger, refetch }: { dialogTrigger: boolean, setDialogTrigger: (value: boolean) => void, refetch: () => Promise<void> }) => {
-    const initialValues = useAppSelector((state) => state.form);
     const methods = useForm<appointmentFormType>({ defaultValues: initialValues });
     const submitting = methods.formState.isSubmitting;
     const { reset } = methods;
@@ -34,7 +41,6 @@ const ApplicationForm = ({ dialogTrigger, setDialogTrigger, refetch }: { dialogT
     const onSubmit = async (data: appointmentFormType) => {
         try {
             await SubmitForm(data);
-            data = initialValues;
             setDialogTrigger(false);
             await refetch();
             reset(initialValues);

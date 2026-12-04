@@ -8,7 +8,7 @@ import { Spinner } from "@/shared/components/ui/spinner";
 import { Card, CardContent } from "@/shared/components/ui/card";
 import { Label } from "@/shared/components/ui/label";
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/shared/components/ui/select";
-import { updateStatus } from "../appointments/services/updateStatus";
+import { updateStatus } from "../../(secure)/appointments/services/updateStatus";
 
 const SearchDialog = ({ searchDialogTrigger, setSearchDialogTrigger }: { searchDialogTrigger: boolean, setSearchDialogTrigger: Dispatch<SetStateAction<boolean>> }) => {
     const [searchQuery, setSearchQuery] = useState("");

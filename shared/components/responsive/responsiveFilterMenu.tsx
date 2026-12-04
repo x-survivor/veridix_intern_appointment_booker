@@ -5,7 +5,7 @@ import { Plus, Menu, X } from "lucide-react";
 
 import { Button } from "../ui/button";
 
-import { FilterSelection } from "@/features/(public)/appointments/components/filterSelection";
+import { FilterSelection } from "@/features/(secure)/appointments/components/filterSelection";
 import { DatePicker } from "../datePicker";
 import { InitalFilter } from "@/shared/constants/datasets/initialFilter";
 

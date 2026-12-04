@@ -12,7 +12,6 @@ import type { filter } from "@/shared/constants/types/filterType";
 import { InitalFilter } from "@/shared/constants/datasets/initialFilter";
 import { ResponsiveFilterMenu } from "@/shared/components/responsive/responsiveFilterMenu";
 import { DesktopView } from "./components/desktopTableView";
-import ReduxStoreProvider from "@/shared/lib/ReduxStoreProvider";
 
 const AppointmentPage = () => {
     const [dialogTrigger, setDialogTrigger] = useState(false);
@@ -28,18 +27,11 @@ const AppointmentPage = () => {
                 <StatisticsCard title="Cancelled" count={statistics.cancelled} />
                 <StatisticsCard title="Completed" count={statistics.completed} />
             </div>
-            <ReduxStoreProvider fallback={<main
-                className="min-h-screen w-full flex items-center justify-center bg-background text-foreground"
-                role="status"
-            >
-                <span className="text-lg font-medium">Loading Data...</span>
-            </main>}>
-                <ApplicationForm
-                    dialogTrigger={dialogTrigger}
-                    setDialogTrigger={setDialogTrigger}
-                    refetch={refetch}
-                />
-            </ReduxStoreProvider>
+            <ApplicationForm
+                dialogTrigger={dialogTrigger}
+                setDialogTrigger={setDialogTrigger}
+                refetch={refetch}
+            />
 
             {/* Desktop Table View for Appointment Data */}
             <DesktopView
