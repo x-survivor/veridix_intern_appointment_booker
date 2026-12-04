@@ -59,7 +59,7 @@ export async function GET(req: NextRequest) {
       : "";
 
     const [rows] = await db.execute<RowDataPacket[]>(
-      `SELECT * FROM appointments ${whereClause} ORDER BY created_at LIMIT ? OFFSET ?`,
+      `SELECT * FROM appointments ${whereClause} ORDER BY created_at DESC LIMIT ? OFFSET ?`,
       [...values, limit, offset],
     );
 

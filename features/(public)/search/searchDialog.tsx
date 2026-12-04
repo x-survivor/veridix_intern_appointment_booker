@@ -4,11 +4,12 @@ import { Dispatch, SetStateAction, useState } from "react";
 import { Input } from "@/shared/components/ui/input";
 import { Search } from "lucide-react";
 import { useSearch } from "./hooks/search";
-import { Spinner } from "@/shared/components/ui/spinner";
 import { Card, CardContent } from "@/shared/components/ui/card";
 import { Label } from "@/shared/components/ui/label";
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/shared/components/ui/select";
 import { updateStatus } from "../../(secure)/appointments/services/updateStatus";
+import { LoadingSkeleton } from "@/shared/components/loadingSkeleton";
+import { ErrorSkeleton } from "@/shared/components/errorSkeleton";
 
 const SearchDialog = ({ searchDialogTrigger, setSearchDialogTrigger }: { searchDialogTrigger: boolean, setSearchDialogTrigger: Dispatch<SetStateAction<boolean>> }) => {
     const [searchQuery, setSearchQuery] = useState("");
@@ -18,9 +19,14 @@ const SearchDialog = ({ searchDialogTrigger, setSearchDialogTrigger }: { searchD
         setSearchQuery(value);
     };
 
+    const handleDialogClose = () => {
+        setSearchDialogTrigger(false);
+        setSearchQuery("");
+    }
+
     return (
         <>
-            <Dialog open={searchDialogTrigger} onOpenChange={() => { setSearchDialogTrigger(false) }}>
+            <Dialog open={searchDialogTrigger} onOpenChange={handleDialogClose}>
                 <DialogContent className="rounded-md h-[90vh] bg-background p-2">
                     <DialogHeader className="w-[calc(100%-60px)] mt-2 ml-2">
                         <DialogTitle className="flex justify-between items-center lg:border border-foreground rounded-full px-2 gap-2">
@@ -32,7 +38,7 @@ const SearchDialog = ({ searchDialogTrigger, setSearchDialogTrigger }: { searchD
                     </DialogHeader>
                     <div className="flex flex-col justify-start gap-4 h-full p-2 overflow-auto scrollbar-thin scrollbar-thumb-foreground no-scrollbar-arrows">
                         {
-                            loading ? <Spinner className="h-full flex justify-center items-center text-foreground"/> : error ? (error instanceof Error ? error.message : String(error)) : searchResult && searchResult.map((data) => (
+                            loading ? <LoadingSkeleton /> : error ? <ErrorSkeleton error={error} /> : searchResult && searchResult.map((data) => (
                                 <section key={data.id}>
                                     <Card className="rounded-md w-full bg-sidebar">
                                         <CardContent className="w-full flex flex-col gap-4">

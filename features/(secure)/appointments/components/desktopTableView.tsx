@@ -3,7 +3,6 @@ import { Dispatch, SetStateAction } from "react";
 import { Plus, RefreshCw, ChevronRight, ChevronLeft } from "lucide-react";
 
 import { Button } from "@/shared/components/ui/button";
-import { Spinner } from "@/shared/components/ui/spinner";
 import {
   Table,
   TableBody,
@@ -23,6 +22,8 @@ import { InitalFilter } from "@/shared/constants/datasets/initialFilter";
 
 import { filter } from "@/shared/constants/types/filterType";
 import { appointment } from "@/shared/constants/types/appointmentType";
+
+import { LoadingSkeleton } from "@/shared/components/loadingSkeleton";
 
 const DesktopView = (
   {
@@ -124,7 +125,7 @@ const DesktopView = (
             {loading ? (
               <TableRow className="flex min-h-40 items-center justify-center">
                 <TableCell colSpan={7} className="border-0 text-center">
-                  <Spinner className="mx-auto h-15 w-15" />
+                  <LoadingSkeleton />
                 </TableCell>
               </TableRow>
             ) : error.message ? (
