@@ -11,6 +11,7 @@ import { useRouter } from "next/navigation";
 import axios from "axios";
 import { toast } from "sonner";
 import { Toaster } from "@/shared/components/ui/sonner";
+import { api } from "@/shared/lib/axiosInstance/api";
 
 type RegisterFormValues = {
     name: string;
@@ -30,7 +31,7 @@ const RegisterPage = () => {
 
     const registerFormSubmit = async (values: RegisterFormValues) => {
         try {
-            const response = await axios.post("/api/register", {
+            const response = await api.post("/api/register", {
                 name: values.name,
                 email: values.email,
                 password: values.password

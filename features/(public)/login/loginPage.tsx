@@ -37,8 +37,8 @@ const LoginPage = () => {
                             placeholder="Email"
                             type="text"
                             {...register("email", {
-                                pattern: { value: /^(?:[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}|[a-zA-Z0-9_]+)$/, message: "Enter Valid Email or Username" },
-                                required: { value: true, message: "Enter Email or Usename" }
+                                pattern: { value: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/, message: "Enter Valid Email" },
+                                required: { value: true, message: "Enter Email" }
                             })}
                         />
                         {
@@ -65,7 +65,6 @@ const LoginPage = () => {
                         {
                             error.password && <Label className="text-destructive">{error.password.message}</Label>
                         }
-                        <Button variant={"ghost"} className={"w-full h-4 flex justify-end p-0 cursor-pointer hover:bg-transparent hover:text-foreground/90"} onClick={() => router.push("/forgot-password")}>Forgot Password</Button>
                     </div>
                     <div className="w-full lg:w-2/3 flex flex-col gap-2 px-20">
                         <Button type="submit" className="rounded-md bg-accent hover:bg-accent/90 cursor-pointer text-accent-foreground">
