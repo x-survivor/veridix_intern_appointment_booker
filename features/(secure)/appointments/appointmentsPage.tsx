@@ -12,12 +12,28 @@ import type { filter } from "@/shared/constants/types/filterType";
 import { InitalFilter } from "@/shared/constants/datasets/initialFilter";
 import { ResponsiveFilterMenu } from "@/shared/components/responsive/responsiveFilterMenu";
 import { DesktopView } from "./components/desktopTableView";
+import { appointment } from "@/shared/constants/types/appointmentType";
 
 const AppointmentPage = () => {
     const [dialogTrigger, setDialogTrigger] = useState(false);
     const [filterDialog, setFilterDialog] = useState(false);
+    const [appointmentToEdit, setAppointmentToEdit] = useState<appointment | null>(null);
     const [filter, setFilter] = useState<filter>(InitalFilter);
     const { filteredData, loading, error, refetch, pages, statistics, currentPage } = useData(filter);
+
+    const openCreateAppointment = () => {
+        setAppointmentToEdit(null);
+        setDialogTrigger(true);
+    };
+    const openEditAppointment = (appointment: appointment) => {
+        setAppointmentToEdit(appointment);
+        setDialogTrigger(true);
+    };
+    const closeAppointmentForm = () => {
+        setDialogTrigger(false);
+        setAppointmentToEdit(null);
+    };
+
     return (
         <section className="w-full min-h-0 px-10 flex flex-col gap-2 mb-25 lg:mb-0 lg:flex-1 lg:overflow-hidden">
             <Toaster />
@@ -28,16 +44,20 @@ const AppointmentPage = () => {
                 <StatisticsCard title="Completed" count={statistics.completed} />
             </div>
             <ApplicationForm
+                key={appointmentToEdit?.id ?? "new-appointment"}
                 dialogTrigger={dialogTrigger}
                 setDialogTrigger={setDialogTrigger}
                 refetch={refetch}
+                appointmentToEdit={appointmentToEdit}
+                onClose={closeAppointmentForm}
             />
 
             {/* Desktop Table View for Appointment Data */}
             <DesktopView
                 filter={filter}
                 setFilter={setFilter}
-                setDialogTrigger={setDialogTrigger}
+                onCreateAppointment={openCreateAppointment}
+                onEditAppointment={openEditAppointment}
                 filteredData={filteredData}
                 loading={loading}
                 error={error}
@@ -61,7 +81,7 @@ const AppointmentPage = () => {
                     ) : (
                         filteredData.length > 0 && filteredData?.map((data) => (
                             <section key={data.id}>
-                                <ResponsiveAppointmentCard data={data} refetch={refetch} />
+                                <ResponsiveAppointmentCard data={data} refetch={refetch} onEdit={openEditAppointment} />
                             </section >
                         ))
                     )
@@ -73,7 +93,7 @@ const AppointmentPage = () => {
                 dialogTrigger={filterDialog}
                 setFilter={setFilter}
                 setDialogTrigger={setFilterDialog}
-                setAppointmentTrigger={setDialogTrigger} />
+                onCreateAppointment={openCreateAppointment} />
         </section>
     );
 };

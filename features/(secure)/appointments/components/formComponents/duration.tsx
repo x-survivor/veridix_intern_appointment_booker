@@ -39,6 +39,7 @@ const Duration = () => {
                             <>
                                 <TimePicker
                                     id="appointment-time"
+                                    value={field.value || null}
                                     hourCycle={12}
                                     minuteStep={15}
                                     min="09:00"

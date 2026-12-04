@@ -3,6 +3,27 @@ import db from "@/shared/lib/database/db";
 import { ResultSetHeader, RowDataPacket } from "mysql2";
 import * as z from "zod";
 import { getAuthenticatedUser, unauthorizedResponse } from "@/shared/lib/jwt";
+import { appointmentSchema } from "@/shared/schemas/appointmentSchema";
+
+const appointmentUpdateSchema = appointmentSchema
+  .partial()
+  .extend({
+    status: z.enum(["completed", "cancelled", "booked"]).optional(),
+  })
+  .strict();
+
+type AppointmentUpdate = z.infer<typeof appointmentUpdateSchema>;
+
+const updateColumns: Record<keyof AppointmentUpdate, string> = {
+  patient_name: "patient_name",
+  patient_phone: "patient_phone",
+  doctor_name: "doctor_name",
+  date: "date",
+  start_time: "start_time",
+  duration: "duration",
+  reason: "reason",
+  status: "status",
+};
 
 export async function GET(
   req: NextRequest,
@@ -35,7 +56,11 @@ export async function GET(
       { status: 200 },
     );
   } catch (error) {
-    return error as Error;
+    console.error("GET Appointment Error:", error);
+    return res.json(
+      { success: false, message: "Internal Server Error" },
+      { status: 500 },
+    );
   }
 }
 
@@ -46,19 +71,34 @@ export async function PATCH(
   if (!getAuthenticatedUser(req)) return unauthorizedResponse();
 
   try {
-    const { status } = z
-      .object({
-        status: z.enum(["completed", "cancelled", "booked"], {
-          message: "Invalid Status Type",
-        }),
-      })
-      .strict()
-      .parse(await req.json());
+    const validation = appointmentUpdateSchema.safeParse(await req.json());
+    if (!validation.success) {
+      return res.json(
+        {
+          success: false,
+          message: "Validation failed",
+          errors: validation.error.issues.map((issue) => ({
+            field: issue.path.join("."),
+            message: issue.message,
+          })),
+        },
+        { status: 400 },
+      );
+    }
+
+    const updates = Object.entries(validation.data).filter(
+      ([, value]) => value !== undefined,
+    );
+    if (updates.length === 0) {
+      return res.json(
+        { success: false, message: "At least one changed field is required" },
+        { status: 400 },
+      );
+    }
 
     const { id } = await params;
-
     const [rows] = await db.execute<RowDataPacket[]>(
-      "SELECT status FROM appointments WHERE id = ?",
+      "SELECT id FROM appointments WHERE id = ?",
       [id],
     );
 
@@ -69,9 +109,13 @@ export async function PATCH(
       );
     }
 
+    const assignments = updates.map(
+      ([field]) => `${updateColumns[field as keyof AppointmentUpdate]} = ?`,
+    );
+    const values = updates.map(([, value]) => value ?? null);
     const [result] = await db.execute<ResultSetHeader>(
-      "UPDATE appointments SET status = ? WHERE id = ?",
-      [status, id],
+      `UPDATE appointments SET ${assignments.join(", ")} WHERE id = ?`,
+      [...values, id],
     );
 
     if (result.affectedRows === 0) {
@@ -87,7 +131,7 @@ export async function PATCH(
     return res.json(
       {
         success: true,
-        message: `Appointment ${status} successfully`,
+        message: "Appointment updated successfully",
         id,
       },
       { status: 200 },

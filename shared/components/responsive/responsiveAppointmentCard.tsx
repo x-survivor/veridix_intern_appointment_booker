@@ -6,10 +6,21 @@ import { cn } from "@/shared/lib/utils"
 import { updateStatus } from "@/features/(secure)/appointments/services/updateStatus";
 
 
-const ResponsiveAppointmentCard = ({data, refetch}: {data:appointment, refetch:()=>Promise<void>}) => {
+const ResponsiveAppointmentCard = ({data, refetch, onEdit}: {data:appointment, refetch:()=>Promise<void>, onEdit: (data: appointment) => void}) => {
     return (
 
-        <Card className="rounded-md w-full">
+        <Card
+            className="w-full cursor-pointer rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            tabIndex={0}
+            aria-label={`Edit appointment for ${data.patient_name}`}
+            onClick={() => onEdit(data)}
+            onKeyDown={(event) => {
+                if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    onEdit(data);
+                }
+            }}
+        >
             <CardContent className="w-full flex flex-col gap-4">
                 <article className="flex justify-between">
                     <div>
@@ -44,7 +55,10 @@ const ResponsiveAppointmentCard = ({data, refetch}: {data:appointment, refetch:(
                         </Label>
                     </div>
                 </article>
-                <article className={cn("hidden gap-2",
+                <article
+                    onClick={(event) => event.stopPropagation()}
+                    onKeyDown={(event) => event.stopPropagation()}
+                    className={cn("hidden gap-2",
                     data.status == "booked" && "flex"
                 )}>
                     <Button onClick={()=>updateStatus(data.id, "cancelled", refetch)} className="grow w-1/2 rounded-md bg-destructive/10 text-destructive hover:bg-destructive/20">Cancel</Button>

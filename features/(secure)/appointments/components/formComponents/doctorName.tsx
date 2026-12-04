@@ -25,6 +25,7 @@ const DoctorName = () => {
                 <div className="flex flex-col justify-center items-start gap-2">
                     <Label>Doctor</Label>
                     <Select
+                        value={field.value || undefined}
                         onValueChange={field.onChange}
                     >
                         <SelectTrigger

@@ -29,7 +29,8 @@ const DesktopView = (
   {
     filter,
     setFilter,
-    setDialogTrigger,
+    onCreateAppointment,
+    onEditAppointment,
     filteredData,
     loading,
     error,
@@ -41,7 +42,8 @@ const DesktopView = (
     filteredData: appointment[];
     loading: boolean;
     error: { message: string };
-    setDialogTrigger: Dispatch<SetStateAction<boolean>>;
+    onCreateAppointment: () => void;
+    onEditAppointment: (data: appointment) => void;
     setFilter: Dispatch<SetStateAction<filter>>;
     refetch: (page?: number) => Promise<void>;
     pages: number;
@@ -97,7 +99,7 @@ const DesktopView = (
           />
           <DatePicker filter={filter?.filterByDate} setFilter={setFilter} />
           <Button
-            onClick={() => setDialogTrigger(true)}
+            onClick={onCreateAppointment}
             className="rounded-md bg-accent text-accent-foreground hover:cursor-pointer hover:bg-accent/95"
           >
             <Plus /> Appointment
@@ -136,7 +138,19 @@ const DesktopView = (
               </TableRow>
             ) : (
               filteredData.map((data) => (
-                <TableRow key={data.id} className="flex w-full items-center gap-x-3 border-b border-border/60">
+                <TableRow
+                  key={data.id}
+                  tabIndex={0}
+                  aria-label={`Edit appointment for ${data.patient_name}`}
+                  onClick={() => onEditAppointment(data)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" || event.key === " ") {
+                      event.preventDefault();
+                      onEditAppointment(data);
+                    }
+                  }}
+                  className="flex w-full cursor-pointer items-center gap-x-3 border-b border-border/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
                   <AppointmentCard data={data} refetch={refetch} />
                 </TableRow>
               ))

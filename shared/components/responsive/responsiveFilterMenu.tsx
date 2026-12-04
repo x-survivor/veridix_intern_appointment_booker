@@ -15,8 +15,8 @@ import { filter } from "@/shared/constants/types/filterType";
 import { Popover, PopoverTrigger, PopoverContent } from "../ui/popover";
 
 const ResponsiveFilterMenu = (
-    { filter, setFilter, dialogTrigger, setDialogTrigger, setAppointmentTrigger }:
-        { filter: filter, setFilter: Dispatch<SetStateAction<filter>>, dialogTrigger: boolean, setDialogTrigger: Dispatch<SetStateAction<boolean>>, setAppointmentTrigger: Dispatch<SetStateAction<boolean>> }) => {
+    { filter, setFilter, dialogTrigger, setDialogTrigger, onCreateAppointment }:
+        { filter: filter, setFilter: Dispatch<SetStateAction<filter>>, dialogTrigger: boolean, setDialogTrigger: Dispatch<SetStateAction<boolean>>, onCreateAppointment: () => void }) => {
     return (
         <>
             <Popover open={dialogTrigger} onOpenChange={setDialogTrigger}>
@@ -36,7 +36,7 @@ const ResponsiveFilterMenu = (
                 } />
                 <PopoverContent className="rounded-2xl bg-background text-foreground">
                     <Button
-                        onClick={() => setAppointmentTrigger(true)}
+                        onClick={onCreateAppointment}
                         className="md:hidden bg-accent ring-sidebar rounded-md flex justify-center items-center text-accent-foreground">
                         <Plus className="scale-150" /> Appointment
                     </Button>

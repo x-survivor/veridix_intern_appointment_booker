@@ -36,7 +36,11 @@ const AppointmentCard = ({ data, refetch }: { data: appointment, refetch: () => 
             <td className="flex min-w-0 flex-2 items-center justify-evenly">
                 {data.doctor_name}
             </td>
-            <td className="flex min-w-0 flex-[1.5] items-center justify-evenly gap-2">
+            <td
+                className="flex min-w-0 flex-[1.5] items-center justify-evenly gap-2"
+                onClick={(event) => event.stopPropagation()}
+                onKeyDown={(event) => event.stopPropagation()}
+            >
                 <div className={cn("flex w-full justify-center items-center gap-2"
                 )}>
                     <Select onValueChange={(value) => {

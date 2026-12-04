@@ -17,8 +17,12 @@ import { appointmentFormType } from "@/shared/constants/types/appointmentFormTyp
 
 const DatePicker = ({ trigger, setTrigger }: { trigger: boolean, setTrigger: (arg0: boolean) => void }) => {
 
-    const { control } = useFormContext<appointmentFormType>();
-    const [month, setMonth] = useState(new Date());
+    const { control, getValues } = useFormContext<appointmentFormType>();
+    const [month, setMonth] = useState(() => {
+        const initialDate = getValues("date");
+        const parsedDate = initialDate ? new Date(initialDate) : new Date();
+        return Number.isNaN(parsedDate.getTime()) ? new Date() : parsedDate;
+    });
 
 
     return (
