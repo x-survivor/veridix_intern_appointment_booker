@@ -1,4 +1,5 @@
 "use client";
+import { useState } from "react";
 import { cn } from "@/shared/lib/utils";
 import { useForm, FormProvider } from "react-hook-form";
 import { Input } from "@/shared/components/ui/input";
@@ -7,16 +8,35 @@ import { Button } from "@/shared/components/ui/button";
 import Logo from "@/shared/components/logoSVG";
 import { Hospital, HeartCrack, Heart, ArrowRight } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { api } from "@/shared/lib/axiosInstance/api";
 const LoginPage = () => {
+    const [submitError, setSubmitError] = useState("");
+    const [submitting, setSubmitting] = useState(false);
     const router = useRouter();
     const methods = useForm<{ email: string, password: string }>({
         defaultValues: { email: "", password: "" },
         mode: "onBlur"
     });
-    const { register, reset, formState } = methods;
+    const { register, formState } = methods;
     const error = formState.errors;
-    const loginFormSubmit = () => {
-        reset();
+    const loginFormSubmit = async (values: { email: string; password: string }) => {
+        setSubmitError("");
+        setSubmitting(true);
+        try {
+            const response = await api.post("/api/login", values);
+            const result = await response.data;
+            console.log("Login response:", result);
+            if (!result.success) {
+                setSubmitError(result.error || "Unable to log in.");
+                return;
+            }
+            router.replace("/appointments");
+            router.refresh();
+        } catch (error) {
+            setSubmitError(error instanceof Error ? error.message : "Unable to log in.");
+        } finally {
+            setSubmitting(false);
+        }
     }
     return (
         <FormProvider {...methods}>
@@ -67,9 +87,10 @@ const LoginPage = () => {
                         }
                     </div>
                     <div className="w-full lg:w-2/3 flex flex-col gap-2 px-20">
-                        <Button type="submit" className="rounded-md bg-accent hover:bg-accent/90 cursor-pointer text-accent-foreground">
+                        <Button type="submit" disabled={submitting} className="rounded-md bg-accent hover:bg-accent/90 cursor-pointer text-accent-foreground">
                             Login
                         </Button>
+                        {submitError && <Label className="text-center text-destructive" role="alert">{submitError}</Label>}
                     </div>
                 </form>
                 <div className="w-full group relative flex flex-col justify-center items-center">

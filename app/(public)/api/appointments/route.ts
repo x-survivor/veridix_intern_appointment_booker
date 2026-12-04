@@ -4,8 +4,11 @@ import { appointmentSchema } from "@/shared/schemas/appointmentSchema";
 import { filterSchema } from "@/shared/schemas/filterSchema";
 import { Insert } from "@/shared/services/insertData";
 import { RowDataPacket } from "mysql2";
+import { getAuthenticatedUser, unauthorizedResponse } from "@/shared/lib/jwt";
 
 export async function GET(req: NextRequest) {
+  if (!getAuthenticatedUser(req)) return unauthorizedResponse();
+
   try {
     const searchParams = req.nextUrl.searchParams;
 
@@ -99,6 +102,8 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  if (!getAuthenticatedUser(req)) return unauthorizedResponse();
+
   const id = crypto.randomUUID();
   const status = "booked";
   const created_at = new Date().toISOString();

@@ -2,11 +2,14 @@ import { NextRequest, NextResponse as res } from "next/server";
 import db from "@/shared/lib/database/db";
 import { ResultSetHeader, RowDataPacket } from "mysql2";
 import * as z from "zod";
+import { getAuthenticatedUser, unauthorizedResponse } from "@/shared/lib/jwt";
 
 export async function GET(
-  _: NextRequest,
+  req: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  if (!getAuthenticatedUser(req)) return unauthorizedResponse();
+
   const { id } = await params;
   try {
     const [rows] = await db.execute<RowDataPacket[]>(
@@ -40,6 +43,8 @@ export async function PATCH(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  if (!getAuthenticatedUser(req)) return unauthorizedResponse();
+
   try {
     const { status } = z
       .object({

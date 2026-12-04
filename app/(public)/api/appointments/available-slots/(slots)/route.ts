@@ -3,8 +3,11 @@ import { RowDataPacket } from "mysql2";
 import db from "@/shared/lib/database/db";
 import { calculateAvailableSlots } from "@/shared/utils/calculateAvailableSlots";
 import { filterSchema } from "@/shared/schemas/filterSchema";
+import { getAuthenticatedUser, unauthorizedResponse } from "@/shared/lib/jwt";
 
 export async function GET(req: NextRequest) {
+  if (!getAuthenticatedUser(req)) return unauthorizedResponse();
+
   const searchParams = req.nextUrl.searchParams;
   const validation = filterSchema.safeParse({
     doctor: searchParams.get("doctor_name"),
