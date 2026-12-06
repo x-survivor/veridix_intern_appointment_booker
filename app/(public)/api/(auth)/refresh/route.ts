@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { setCookie } from "@/shared/utils/cookies";
 import {
   ACCESS_TOKEN_COOKIE,
+  ACCESS_TOKEN_TTL_SECONDS,
   createAccessToken,
   REFRESH_TOKEN_COOKIE,
   verifyRefreshToken,
@@ -20,7 +21,7 @@ export async function POST(request: NextRequest) {
 
   const accessToken = createAccessToken({ id: user.sub, email: user.email });
   await setCookie(ACCESS_TOKEN_COOKIE, accessToken, {
-    maxAge: 0,
+    maxAge: ACCESS_TOKEN_TTL_SECONDS,
   });
 
   return NextResponse.json({

@@ -4,6 +4,9 @@ import { ResultSetHeader, RowDataPacket } from "mysql2";
 import * as z from "zod";
 import { getAuthenticatedUser, unauthorizedResponse } from "@/shared/lib/jwt";
 import { appointmentSchema } from "@/shared/schemas/appointmentSchema";
+import { getAppointmentLockName } from "@/shared/services/appointmentLock";
+import isOverlapping from "@/shared/services/isOverlapping";
+import { convertTime } from "@/shared/utils/convertTimeIntoMs";
 
 const appointmentUpdateSchema = appointmentSchema
   .partial()
@@ -70,6 +73,12 @@ export async function PATCH(
 ) {
   if (!getAuthenticatedUser(req)) return unauthorizedResponse();
 
+  const { id } = await params;
+  let connection: Awaited<ReturnType<typeof db.getConnection>> | undefined;
+  let transactionStarted = false;
+  let lockAcquired = false;
+  let lockName: string | undefined;
+
   try {
     const validation = appointmentUpdateSchema.safeParse(await req.json());
     if (!validation.success) {
@@ -96,9 +105,12 @@ export async function PATCH(
       );
     }
 
-    const { id } = await params;
-    const [rows] = await db.execute<RowDataPacket[]>(
-      "SELECT id FROM appointments WHERE id = ?",
+    connection = await db.getConnection();
+    await connection.beginTransaction();
+    transactionStarted = true;
+
+    const [rows] = await connection.execute<RowDataPacket[]>(
+      "SELECT id, doctor_name, date, start_time, duration, status FROM appointments WHERE id = ? FOR UPDATE",
       [id],
     );
 
@@ -109,11 +121,63 @@ export async function PATCH(
       );
     }
 
+    const current = rows[0];
+    const nextDoctor = validation.data.doctor_name ?? String(current.doctor_name);
+    const nextDate = validation.data.date ?? String(current.date);
+    const nextStartTime = validation.data.start_time ?? String(current.start_time);
+    const nextDuration = validation.data.duration ?? Number(current.duration);
+    const nextStatus = validation.data.status ?? String(current.status);
+    const scheduleFieldsChanged =
+      validation.data.doctor_name !== undefined ||
+      validation.data.date !== undefined ||
+      validation.data.start_time !== undefined ||
+      validation.data.duration !== undefined;
+    const shouldCheckOverlap =
+      nextStatus === "booked" &&
+      (String(current.status) !== "booked" ||
+        scheduleFieldsChanged ||
+        validation.data.status === "booked");
+
+    if (shouldCheckOverlap) {
+      lockName = getAppointmentLockName(nextDoctor, nextDate);
+      const [lockRows] = await connection.query<RowDataPacket[]>(
+        "SELECT GET_LOCK(?, 5) AS acquired",
+        [lockName],
+      );
+      if (lockRows[0]?.acquired !== 1) {
+        return res.json(
+          { success: false, message: "Booking is busy. Please try again." },
+          { status: 503 },
+        );
+      }
+      lockAcquired = true;
+
+      const { startTime, endTime } = convertTime(
+        nextDate,
+        nextStartTime,
+        nextDuration,
+      );
+      const overlap = await isOverlapping(
+        startTime,
+        endTime,
+        nextDoctor,
+        nextDate,
+        connection,
+        id,
+      );
+      if (overlap?.status) {
+        return res.json(
+          { success: false, message: overlap.message },
+          { status: 409 },
+        );
+      }
+    }
+
     const assignments = updates.map(
       ([field]) => `${updateColumns[field as keyof AppointmentUpdate]} = ?`,
     );
     const values = updates.map(([, value]) => value ?? null);
-    const [result] = await db.execute<ResultSetHeader>(
+    const [result] = await connection.execute<ResultSetHeader>(
       `UPDATE appointments SET ${assignments.join(", ")} WHERE id = ?`,
       [...values, id],
     );
@@ -127,6 +191,9 @@ export async function PATCH(
         { status: 409 },
       );
     }
+
+    await connection.commit();
+    transactionStarted = false;
 
     return res.json(
       {
@@ -157,5 +224,23 @@ export async function PATCH(
       { success: false, message: "Internal Server Error" },
       { status: 500 },
     );
+  } finally {
+    if (connection) {
+      if (transactionStarted) {
+        try {
+          await connection.rollback();
+        } catch (error) {
+          console.error("Failed to roll back appointment update:", error);
+        }
+      }
+      if (lockAcquired && lockName) {
+        try {
+          await connection.query("SELECT RELEASE_LOCK(?)", [lockName]);
+        } catch (error) {
+          console.error("Failed to release appointment lock:", error);
+        }
+      }
+      connection.release();
+    }
   }
 }

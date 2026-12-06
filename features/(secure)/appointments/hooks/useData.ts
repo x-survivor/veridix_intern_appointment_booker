@@ -5,7 +5,7 @@ import { useState, useEffect, useCallback } from "react";
 import getAllData from "../services/getAllData";
 import type { filter } from "@/shared/constants/types/filterType";
 
-export default function useData(filter?: filter) {
+export default function useData(filter?: filter, pageLimit: number = 20) {
   const [fetchedData, setFetchedData] = useState<appointment[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<{ message: string }>({ message: "" });
@@ -22,7 +22,7 @@ export default function useData(filter?: filter) {
   });
 
   const refetch = useCallback(
-    async (pageNumber: number = 1, limit: number = 20) => {
+    async (pageNumber: number = 1, limit: number = pageLimit) => {
       setLoading(true);
       setError({ message: "" });
 
@@ -51,20 +51,16 @@ export default function useData(filter?: filter) {
         setLoading(false);
       }
     },
-    [filterByDoctor, filterByStatus, filterByDate],
+    [filterByDoctor, filterByStatus, filterByDate, pageLimit],
   );
 
   useEffect(() => {
-    const fetchData = async () => {
-      refetch();
-    };
-    fetchData();
-  }, [
-    refetch,
-    filter?.filterByDoctor,
-    filter?.filterByStatus,
-    filter?.filterByDate,
-  ]);
+    const timeoutId = window.setTimeout(() => {
+      void refetch(1, pageLimit);
+    }, 0);
+
+    return () => window.clearTimeout(timeoutId);
+  }, [refetch, pageLimit]);
 
   return {
     filteredData: fetchedData,

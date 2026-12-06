@@ -20,7 +20,7 @@ const AppointmentPage = () => {
     const [pageLimit, setPageLimit] = useState<number>(20);
     const [appointmentToEdit, setAppointmentToEdit] = useState<appointment | null>(null);
     const [filter, setFilter] = useState<filter>(InitalFilter);
-    const { filteredData, loading, error, refetch, pages, statistics, currentPage } = useData(filter);
+    const { filteredData, loading, error, refetch, pages, statistics, currentPage } = useData(filter, pageLimit);
 
     const openCreateAppointment = () => {
         setAppointmentToEdit(null);

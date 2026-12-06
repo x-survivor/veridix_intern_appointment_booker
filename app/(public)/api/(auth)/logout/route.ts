@@ -6,10 +6,8 @@ import {
 import { setCookie } from "@/shared/utils/cookies";
 
 export async function POST() {
-  await Promise.all([
-    setCookie(ACCESS_TOKEN_COOKIE, "", { maxAge: 0 }),
-    setCookie(REFRESH_TOKEN_COOKIE, "", { maxAge: 0 }),
-  ]);
+  await setCookie(ACCESS_TOKEN_COOKIE, "", { maxAge: 0 });
+  await setCookie(REFRESH_TOKEN_COOKIE, "", { maxAge: 0 });
 
   return NextResponse.json({ success: true, message: "Logged out successfully" });
 }

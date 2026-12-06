@@ -171,7 +171,7 @@ const DesktopView = (
             onClick={() => refetch(currentPage - 1, limit)}
             variant="ghost"
             aria-label="Previous page"
-            disabled={currentPage === 1}
+            disabled={currentPage <= 1}
             className="aspect-square rounded-md p-1 text-foreground hover:cursor-pointer hover:bg-muted hover:text-muted-foreground"
           >
             <ChevronLeft />
@@ -227,7 +227,7 @@ const DesktopView = (
             onClick={() => refetch(currentPage + 1, limit)}
             variant="ghost"
             aria-label="Next page"
-            disabled={currentPage === pages}
+            disabled={pages === 0 || currentPage >= pages}
             className="aspect-square rounded-md p-1 text-foreground hover:cursor-pointer hover:bg-muted hover:text-muted-foreground"
           >
             <ChevronRight />
@@ -235,9 +235,9 @@ const DesktopView = (
         </div>
         <div className="limitSelector mr-2">
           <Select
-            defaultValue="20"
+            value={String(limit)}
             onValueChange={(value) => {
-              if (value !== null) { refetch(1, parseInt(value, 10)); setLimit(parseInt(value, 10)); };
+              if (value !== null) setLimit(Number(value));
             }}
           >
             <SelectTrigger>

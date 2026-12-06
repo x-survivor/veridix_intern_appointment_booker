@@ -18,7 +18,10 @@ async function refreshAccessToken() {
 		refreshRequest = api
 			.post<{ success: boolean; accessToken?: string }>("/api/refresh")
 			.then(({ data }) => {
-				if (!data.success || !data.accessToken) return null;
+				if (!data.success || !data.accessToken) {
+					window.localStorage.removeItem("accessToken");
+					return null;
+				}
 				window.localStorage.setItem("accessToken", data.accessToken);
 				return data.accessToken;
 			})
@@ -63,6 +66,15 @@ api.interceptors.response.use(
 		}
 
 		request._retry = true;
+		const currentToken = window.localStorage.getItem("accessToken");
+		if (
+			currentToken &&
+			request.headers.Authorization !== `Bearer ${currentToken}`
+		) {
+			request.headers.Authorization = `Bearer ${currentToken}`;
+			return api(request);
+		}
+
 		const token = await refreshAccessToken();
 		if (!token) return Promise.reject(error);
 

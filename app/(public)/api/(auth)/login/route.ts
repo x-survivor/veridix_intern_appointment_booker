@@ -6,6 +6,7 @@ import { RowDataPacket } from "mysql2";
 import { setCookie } from "@/shared/utils/cookies";
 import {
   ACCESS_TOKEN_COOKIE,
+  ACCESS_TOKEN_TTL_SECONDS,
   createAccessToken,
   createRefreshToken,
   REFRESH_TOKEN_COOKIE,
@@ -58,7 +59,7 @@ export const POST = async (req: NextRequest) => {
     const refreshToken = createRefreshToken(authenticatedUser);
 
     await setCookie(ACCESS_TOKEN_COOKIE, accessToken, {
-      maxAge: 0,
+      maxAge: ACCESS_TOKEN_TTL_SECONDS,
     });
     await setCookie(REFRESH_TOKEN_COOKIE, refreshToken, {
       maxAge: REFRESH_TOKEN_TTL_SECONDS,
