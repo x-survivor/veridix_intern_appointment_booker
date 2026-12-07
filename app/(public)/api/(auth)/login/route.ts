@@ -68,6 +68,7 @@ export const POST = async (req: NextRequest) => {
     return NextResponse.json({
       success: true,
       message: "Login successful",
+      user: {"email": user.email, "name": user.name},
       accessToken,
     });
   } catch (error) {

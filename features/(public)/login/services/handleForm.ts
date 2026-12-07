@@ -25,6 +25,7 @@ const loginFormSubmit = async (
       return;
     }
     window.localStorage.setItem("accessToken", result.accessToken);
+    window.localStorage.setItem("user", JSON.stringify(result.user));
     reset({email: "", password: ""});
     router.replace("/appointments");
     router.refresh();
