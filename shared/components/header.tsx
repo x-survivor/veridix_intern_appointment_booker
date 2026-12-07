@@ -37,7 +37,7 @@ const Header = () => {
                     </span>
                 </div>
                 <div className="grow flex flex-col py-2 justify-start items-start">
-                    <Button variant="ghost" className="hover:cursor-pointer hover:bg-transparent flex gap-3">
+                    <Button variant="ghost" className="hover:cursor-pointer hover:bg-transparent flex gap-3" onClick={() => router.push("/")}>
                         <House />
                         <span className={cn("hidden",
                             isExtended && "flex opacity-100 transition-all transition-discrete duration-700 starting:opacity-0 delay-50"
@@ -45,7 +45,7 @@ const Header = () => {
                             Home
                         </span>
                     </Button>
-                    <Button variant="ghost" className="hover:cursor-pointer hover:bg-transparent flex gap-3">
+                    <Button variant="ghost" className="hover:cursor-pointer hover:bg-transparent flex gap-3" onClick={() => router.push("/appointments")}>
                         <ClipboardList />
                         <span className={cn("hidden",
                             isExtended && "flex opacity-100 transition-all transition-discrete duration-700 starting:opacity-0 delay-50"

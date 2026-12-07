@@ -25,6 +25,7 @@ import { filter } from "@/shared/constants/types/filterType";
 import { appointment } from "@/shared/constants/types/appointmentType";
 
 import { LoadingSkeleton } from "@/shared/components/loadingSkeleton";
+import { ErrorSkeleton } from "@/shared/components/errorSkeleton";
 
 const DesktopView = (
   {
@@ -139,7 +140,7 @@ const DesktopView = (
             ) : error.message ? (
               <TableRow className="flex min-h-30 items-center justify-center">
                 <TableCell colSpan={7} className="border-0 text-center">
-                  {error.message}
+                  <ErrorSkeleton error={error}/>
                 </TableCell>
               </TableRow>
             ) : (

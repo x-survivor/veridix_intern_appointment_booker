@@ -88,7 +88,7 @@ const SearchDialog = ({ searchDialogTrigger, setSearchDialogTrigger }: { searchD
                                                     )}>
                                                         <SelectValue placeholder={data.status} />
                                                     </SelectTrigger>
-                                                    <SelectContent alignItemWithTrigger={false} className="w-1/2 rounded-md sticky top-0">
+                                                    <SelectContent alignItemWithTrigger={false} className="w-full rounded-md sticky top-0">
                                                         <SelectItem className="cursor-pointer" value="booked">Booked</SelectItem>
                                                         <SelectItem className="cursor-pointer" value="completed">Completed</SelectItem>
                                                         <SelectItem className="cursor-pointer" value="cancelled">Cancelled</SelectItem>

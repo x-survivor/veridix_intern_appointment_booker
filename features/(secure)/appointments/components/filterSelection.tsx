@@ -21,13 +21,11 @@ const FilterSelection = ({ filter, setFilter, data, title }: { filter: string, s
                 </SelectTrigger>
             </div>
             <SelectContent alignItemWithTrigger={false} className="rounded-md sticky top-0 bg-sidebar shadow-md">
-                <SelectGroup>
                     {data && data.map((item) => (
-                        <SelectItem className="rounded-md" key={item.name} value={item.name}>
+                        <SelectItem key={item.name} value={item.name}>
                             {item.label ? item.label : item.name}
                         </SelectItem>
                     ))}
-                </SelectGroup>
             </SelectContent>
         </Select>
     )

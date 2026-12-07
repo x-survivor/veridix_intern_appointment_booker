@@ -8,7 +8,9 @@ import { Button } from "@/shared/components/ui/button";
 import Logo from "@/shared/components/logoSVG";
 import { Hospital, HeartCrack, Heart, ArrowRight } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { api } from "@/shared/lib/axiosInstance/api";
+import { loginFormSubmit } from "./services/handleForm";
+
+
 const LoginPage = () => {
     const [submitError, setSubmitError] = useState("");
     const [submitting, setSubmitting] = useState(false);
@@ -17,31 +19,11 @@ const LoginPage = () => {
         defaultValues: { email: "", password: "" },
         mode: "onBlur"
     });
-    const { register, formState } = methods;
+    const { register, formState, reset } = methods;
     const error = formState.errors;
-    const loginFormSubmit = async (values: { email: string; password: string }) => {
-        setSubmitError("");
-        setSubmitting(true);
-        try {
-            const response = await api.post("/api/login", values);
-            const result = await response.data;
-            if (!result.success) {
-                setSubmitError(result.error || "Unable to log in.");
-                return;
-            }
-            if (typeof result.accessToken !== "string") {
-                setSubmitError("Login succeeded but no access token was returned.");
-                return;
-            }
-            window.localStorage.setItem("accessToken", result.accessToken);
-            router.replace("/appointments");
-            router.refresh();
-        } catch (error) {
-            setSubmitError(error instanceof Error ? error.message : "Unable to log in.");
-        } finally {
-            setSubmitting(false);
-        }
-    }
+
+    const handleSubmit = (data: {email: string, password: string}) => loginFormSubmit(data, setSubmitError, setSubmitting, router, reset);
+   
     return (
         <FormProvider {...methods}>
             <section className="w-full md:w-1/2 h-full flex flex-col justify-center items-center gap-10">
@@ -51,7 +33,7 @@ const LoginPage = () => {
                 <p className="px-4 text-center md:w-1/2 flex justify-center items-center text-foreground text-2xl font-heading font-bold">
                     Caring for Your Health, When It Matters Most
                 </p>
-                <form className="w-full flex flex-col justify-center items-center gap-4" onSubmit={methods.handleSubmit(loginFormSubmit)}>
+                <form className="w-full flex flex-col justify-center items-center gap-4" onSubmit={methods.handleSubmit(handleSubmit)}>
                     <div className="w-full lg:w-2/3 flex flex-col gap-2 px-20">
                         <Label>Email OR UseName</Label>
                         <Input
