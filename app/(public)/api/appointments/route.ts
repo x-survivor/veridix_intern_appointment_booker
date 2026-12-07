@@ -4,15 +4,33 @@ import { appointmentSchema } from "@/shared/schemas/appointmentSchema";
 import { filterSchema } from "@/shared/schemas/filterSchema";
 import { Insert } from "@/shared/services/insertData";
 import { RowDataPacket } from "mysql2";
+import { getAuthenticatedUser, unauthorizedResponse } from "@/shared/lib/jwt";
 
 export async function GET(req: NextRequest) {
+  if (!getAuthenticatedUser(req)) return unauthorizedResponse();
+
   try {
     const searchParams = req.nextUrl.searchParams;
 
     //pagination
     const rawPage = Number(searchParams.get("page"));
-    const page = Number.isInteger(rawPage) && rawPage > 0 ? rawPage : 1;
-    const limit = 20;
+    const requestedPage = Number.isSafeInteger(rawPage) && rawPage > 0 ? rawPage : 1;
+    const rawLimit = searchParams.get("limit");
+    const allowedLimits = [10, 20, 50, 100] as const;
+    const requestedLimit = rawLimit === null ? 20 : Number(rawLimit);
+    if (
+      (rawLimit !== null && !/^\d+$/.test(rawLimit)) ||
+      !allowedLimits.some((allowedLimit) => allowedLimit === requestedLimit)
+    ) {
+      return res.json(
+        { success: false, message: "Invalid page limit. Use 10, 20, 50, or 100." },
+        { status: 400 },
+      );
+    }
+    const limit = requestedLimit;
+    const page = Number.isSafeInteger((requestedPage - 1) * limit)
+      ? requestedPage
+      : 1;
     const offset = (page - 1) * limit;
 
     //filteration
@@ -56,7 +74,7 @@ export async function GET(req: NextRequest) {
       : "";
 
     const [rows] = await db.execute<RowDataPacket[]>(
-      `SELECT * FROM appointments ${whereClause} ORDER BY created_at LIMIT ? OFFSET ?`,
+      `SELECT * FROM appointments ${whereClause} ORDER BY created_at DESC LIMIT ? OFFSET ?`,
       [...values, limit, offset],
     );
 
@@ -99,6 +117,8 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  if (!getAuthenticatedUser(req)) return unauthorizedResponse();
+
   const id = crypto.randomUUID();
   const status = "booked";
   const created_at = new Date().toISOString();

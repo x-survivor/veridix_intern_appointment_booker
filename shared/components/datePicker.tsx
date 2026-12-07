@@ -11,7 +11,7 @@ const DatePicker = ({ filter, setFilter }: { filter: string, setFilter: Dispatch
     const [trigger, setTrigger] = useState(false);
     return (
         <Popover open={trigger} onOpenChange={setTrigger}>
-            <div className="flex justify-evenly items-center border border-foreground/30 rounded-md">
+            <div className="flex justify-evenly items-center border border-input rounded-md">
                 <span onClick={() => setFilter(prev => ({ ...prev, filterByDate: "" }))}
                     className={cn("w-10 hidden justify-center items-center hover:text-destructive hover:cursor-pointer text-foreground",
                         filter && "flex"

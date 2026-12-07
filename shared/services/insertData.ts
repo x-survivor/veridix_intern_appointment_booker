@@ -1,9 +1,9 @@
 import { PoolConnection } from "mysql2/promise";
 import { appointment } from "../constants/types/appointmentType";
 import { ResultSetHeader, RowDataPacket } from "mysql2/promise";
-import { createHash } from "node:crypto";
 import isOverlapping from "./isOverlapping";
 import { convertTime } from "../utils/convertTimeIntoMs";
+import { getAppointmentLockName } from "./appointmentLock";
 
 const Insert = async (data: appointment, connection: PoolConnection) => {
   const {
@@ -20,10 +20,7 @@ const Insert = async (data: appointment, connection: PoolConnection) => {
   } = data;
   let lockAcquired = false;
 
-  const lockName = `appt:${createHash("sha256")
-    .update(`${doctor_name.trim().toLowerCase()}|${date}`)
-    .digest("hex")
-    .slice(0, 59)}`;
+  const lockName = getAppointmentLockName(doctor_name, date);
 
   try {
     const [lockRows] = await connection.query<RowDataPacket[]>(

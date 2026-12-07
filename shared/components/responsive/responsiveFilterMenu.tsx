@@ -5,7 +5,7 @@ import { Plus, Menu, X } from "lucide-react";
 
 import { Button } from "../ui/button";
 
-import { FilterSelection } from "@/features/(public)/appointments/components/filterSelection";
+import { FilterSelection } from "@/features/(secure)/appointments/components/filterSelection";
 import { DatePicker } from "../datePicker";
 import { InitalFilter } from "@/shared/constants/datasets/initialFilter";
 
@@ -15,8 +15,8 @@ import { filter } from "@/shared/constants/types/filterType";
 import { Popover, PopoverTrigger, PopoverContent } from "../ui/popover";
 
 const ResponsiveFilterMenu = (
-    { filter, setFilter, dialogTrigger, setDialogTrigger, setAppointmentTrigger }:
-        { filter: filter, setFilter: Dispatch<SetStateAction<filter>>, dialogTrigger: boolean, setDialogTrigger: Dispatch<SetStateAction<boolean>>, setAppointmentTrigger: Dispatch<SetStateAction<boolean>> }) => {
+    { filter, setFilter, dialogTrigger, setDialogTrigger, onCreateAppointment }:
+        { filter: filter, setFilter: Dispatch<SetStateAction<filter>>, dialogTrigger: boolean, setDialogTrigger: Dispatch<SetStateAction<boolean>>, onCreateAppointment: () => void }) => {
     return (
         <>
             <Popover open={dialogTrigger} onOpenChange={setDialogTrigger}>
@@ -24,7 +24,8 @@ const ResponsiveFilterMenu = (
                     <div
                         className="w-10 aspect-square md:hidden fixed right-[10%] bottom-[10%] bg-accent ring-sidebar rounded-full flex justify-center items-center text-background">
                         <Button
-                            className={"w-full hover:bg-transparent flex justify-center items-center"}
+                            variant="ghost"
+                            className={"w-full text-accent-foreground hover:bg-transparent flex justify-center items-center"}
                             onClick={() => setDialogTrigger(!dialogTrigger)}
                         >
                             {
@@ -35,12 +36,12 @@ const ResponsiveFilterMenu = (
                 } />
                 <PopoverContent className="rounded-2xl bg-background text-foreground">
                     <Button
-                        onClick={() => setAppointmentTrigger(true)}
-                        className="md:hidden bg-accent ring-sidebar rounded-md flex justify-center items-center text-background">
+                        onClick={onCreateAppointment}
+                        className="md:hidden bg-accent ring-sidebar rounded-md flex justify-center items-center text-accent-foreground">
                         <Plus className="scale-150" /> Appointment
                     </Button>
                     <div
-                        className="md:hidden bg-background ring-sidebar rounded-md flex justify-end items-center text-background">
+                        className="md:hidden bg-background ring-sidebar rounded-md flex justify-end items-center text-foreground">
                         <Button onClick={() => setFilter(InitalFilter)} variant="destructive" className={cn("flex rounded-md", filter === InitalFilter && "hidden")}>Reset All</Button>
                     </div>
                     <div

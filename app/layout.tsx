@@ -1,18 +1,10 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Noto_Sans, Playfair_Display } from "next/font/google";
+import { Geist_Mono, Noto_Sans } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/shared/lib/utils";
-import Logo from "@/shared/components/logoSVG";
 import { ThemeProvider } from "next-themes";
 
-const playfairDisplayHeading = Playfair_Display({ subsets: ['latin'], variable: '--font-heading' });
-
-const notoSans = Noto_Sans({ subsets: ['latin'], variable: '--font-sans' });
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
+const notoSans = Noto_Sans({ subsets: ['latin'], variable: '--font-noto-sans' });
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
@@ -31,8 +23,8 @@ export const metadata: Metadata = {
       },
       {
         media: '(prefers-color-scheme: dark)',
-        url: '/clinio-logo.svg',
-        href: '/clinio-logo.svg',
+        url: '/clinio-logo-dark.svg',
+        href: '/clinio-logo-dark.svg',
       }
     ]
   }
@@ -43,7 +35,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       suppressHydrationWarning
-      className={cn("h-full", "antialiased", geistSans.variable, geistMono.variable, "font-sans", notoSans.variable, playfairDisplayHeading.variable)}
+      className={cn("h-full", "antialiased", geistMono.variable, "font-sans", notoSans.variable)}
     >
       <body className="min-h-full flex flex-col lg:flex-row max-h-screen">
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>

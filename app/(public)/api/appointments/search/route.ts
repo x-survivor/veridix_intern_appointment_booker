@@ -1,8 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import db from "@/shared/lib/database/db";
 import { RowDataPacket } from "mysql2";
+import { getAuthenticatedUser, unauthorizedResponse } from "@/shared/lib/jwt";
 
 export async function GET(req: NextRequest) {
+  if (!getAuthenticatedUser(req)) return unauthorizedResponse();
+
   const searchParams = req.nextUrl.searchParams;
   const value = searchParams.get("value");
   const connection = await db.getConnection();
