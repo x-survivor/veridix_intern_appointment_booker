@@ -68,7 +68,7 @@ const Form = ({ trigger, onTriggerChange, refetch, onEdit, onClose }: clientsFor
             await refetch();
             onClose();
         } catch (error) {
-
+            throw error;
         } finally {
 
         }

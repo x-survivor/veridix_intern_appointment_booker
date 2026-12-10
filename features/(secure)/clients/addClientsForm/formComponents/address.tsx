@@ -42,6 +42,7 @@ const AddressCombo = ({
         <Controller
             name={name}
             control={control}
+            defaultValue=""
             rules={{ required: `${label} is required` }}
             render={({ field, fieldState }) => (
                 <div className="space-y-2">
@@ -96,6 +97,7 @@ const Address = () => {
             <Controller
                 name="street_address"
                 control={control}
+                defaultValue=""
                 rules={{ required: "Street address is required" }}
                 render={({ field, fieldState }) => (
                     <div className="space-y-2">
@@ -106,6 +108,7 @@ const Address = () => {
                             className={cn("rounded-md px-2 border border-input placeholder:text-muted-foreground", fieldState.error && "border-destructive")}
                             aria-invalid={Boolean(fieldState.error)}
                             {...field}
+                            value={field.value ?? ""}
                         />
                         {fieldState.error && <Label className="text-destructive">{fieldState.error.message}</Label>}
                     </div>

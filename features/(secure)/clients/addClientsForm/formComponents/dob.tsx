@@ -17,6 +17,7 @@ const Dob = () => {
         <Controller
             name="dob"
             control={control}
+            defaultValue=""
             rules={{ required: "Date of birth is required" }}
             render={({ field, fieldState }) => {
                 const selectedDate = field.value ? parseISO(field.value) : undefined;
