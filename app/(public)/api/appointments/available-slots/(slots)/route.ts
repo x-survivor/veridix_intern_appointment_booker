@@ -35,12 +35,15 @@ export async function GET(req: NextRequest) {
       "SELECT * FROM appointments WHERE doctor_name=? AND date=?",
       [doctor_name, date],
     );
+    if (rows.length === 0){
+      return res.json({success: false, message: "No Record Found"}, {status: 404})
+    }
     const slots = calculateAvailableSlots(date as string, rows);
-    return res.json(slots);
+    return res.json({ success: true, message: "", slots }, { status: 200 });
   } catch (error) {
     console.log("error:", error);
     return res.json(
-      { message: "Failed to retrieve available slots" },
+      { success: false, message: "Failed to retrieve available slots" },
       { status: 500 },
     );
   } finally {
