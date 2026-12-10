@@ -1,7 +1,16 @@
-import { useForm, useFormContext } from "react-hook-form";
+import { FormProvider, useForm } from "react-hook-form";
 import type { clientsType } from "@/shared/constants/types/clientsType";
 import { Dialog, DialogTitle, DialogContent, DialogHeader } from "@/shared/components/ui/dialog";
 import { Button } from "@/shared/components/ui/button";
+import { addButton } from "../clientsPage";
+import { Name } from "./formComponents/name";
+import { Email } from "./formComponents/email";
+import { Dob } from "./formComponents/dob";
+import { Phone } from "./formComponents/phone";
+import { Sex } from "./formComponents/sex";
+import { Address } from "./formComponents/address";
+import { addClient } from "../services/addClient";
+import { Toaster } from "@/shared/components/ui/sonner";
 
 type clientsForm = {
     trigger: boolean,
@@ -20,14 +29,6 @@ const initialValues = {
     address: ""
 }
 
-type clientFormSubmitType = {
-    data: clientsType,
-    originalValues: clientsType,
-    onEdit?: clientsType,
-    refetch: () => void,
-    onClose: () => void,
-}
-
 const Form = ({ trigger, onTriggerChange, refetch, onEdit, onClose }: clientsForm) => {
     const isFormEdit = (onEdit?: clientsType) => {
         if (!onEdit) return initialValues;
@@ -43,33 +44,66 @@ const Form = ({ trigger, onTriggerChange, refetch, onEdit, onClose }: clientsFor
         }
     }
     const originalValues = isFormEdit(onEdit ?? undefined);
-    const methods = useForm<clientsType>({defaultValues: originalValues, mode: "onBlur"});
-    const {isSubmitting, dirtyFields} = methods.formState;
-    const { reset } = methods;
+    const methods = useForm<clientsType>({ defaultValues: originalValues, mode: "onBlur" });
+    const { isSubmitting, dirtyFields, isDirty } = methods.formState;
+    const { reset, getValues } = methods;
 
-    const onSubmit = async ({data, originalValues, onEdit, refetch, onClose}: clientFormSubmitType) => {
-        try{
-
-            if(onEdit){
-                
+    const onSubmit = async (data: clientsType) => {
+        try {
+            if (onEdit) {
+                const updatedFields = (Object.keys(dirtyFields) as (keyof clientsType)[]).reduce(
+                    (acc, key) => {
+                        acc[key] = getValues(key);
+                        return acc;
+                    },
+                    {} as Record<string, unknown>
+                );;
+                console.log(updatedFields);
+                reset();
             }
             else {
-                
+                await addClient(data);
+                reset();
             }
             await refetch();
             onClose();
-        } catch (error){
+        } catch (error) {
 
         } finally {
 
         }
     }
+    const handleFormClose = () => {
+        onTriggerChange(false);
+    }
     return (
-        <Dialog>
-
-        </Dialog>
+        <FormProvider {...methods}>
+            <Toaster />
+            <Dialog open={trigger} onOpenChange={handleFormClose}>
+                <DialogContent className="rounded-md">
+                    <DialogHeader>
+                        <DialogTitle className="font-extrabold">{onEdit ? "Update Patient" : "Add Patient"}</DialogTitle>
+                    </DialogHeader>
+                    <form className="space-y-2" onSubmit={methods.handleSubmit(onSubmit)}>
+                        <Name />
+                        <Email />
+                        <Phone />
+                        <div className="flex gap-2">
+                            <Dob />
+                            <Sex />
+                        </div>
+                        <Address />
+                        <div>
+                            <Button type="submit" className={`w-full ${addButton}`} disabled={!isDirty || isSubmitting}>
+                                {onEdit ? "Update Patient" : "Add Patient"}
+                            </Button>
+                        </div>
+                    </form>
+                </DialogContent>
+            </Dialog>
+        </FormProvider>
     )
 
 }
 
-export {Form};
+export { Form };
