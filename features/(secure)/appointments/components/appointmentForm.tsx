@@ -1,4 +1,4 @@
-import { Dispatch, SetStateAction, useState } from "react";
+import { Dispatch, SetStateAction } from "react";
 import { useForm, FormProvider } from "react-hook-form"
 
 import {
@@ -42,8 +42,6 @@ const ApplicationForm = ({ dialogTrigger, setDialogTrigger, refetch, appointment
         onClose();
     }
     const submission = async (data: appointmentFormType) => onSubmit({ data, setDialogTrigger, originalValues, refetch, appointmentToEdit, onClose });
-
-
 
     return (
         <FormProvider {...methods}>

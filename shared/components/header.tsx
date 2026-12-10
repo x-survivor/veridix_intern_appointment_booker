@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useTheme } from "next-themes";
 import { useRouter } from "next/navigation";
 import { Button } from "./ui/button"
-import { PanelLeftOpen, PanelLeftClose, Moon, Sun, LogOut } from 'lucide-react';
+import { PanelLeftOpen, PanelLeftClose, Users, Moon, Sun, LogOut } from 'lucide-react';
 import { House, ClipboardList } from "lucide-react";
 import { cn } from "../lib/utils"
 import Logo from "./logoSVG";
@@ -51,6 +51,14 @@ const Header = () => {
                             isExtended && "flex opacity-100 transition-all transition-discrete duration-700 starting:opacity-0 delay-50"
                         )}>
                             Appointments
+                        </span>
+                    </Button>
+                    <Button variant="ghost" className="hover:cursor-pointer hover:bg-transparent flex gap-3" onClick={() => router.push("/clients")}>
+                        <Users />
+                        <span className={cn("hidden",
+                            isExtended && "flex opacity-100 transition-all transition-discrete duration-700 starting:opacity-0 delay-50"
+                        )}>
+                            Clients
                         </span>
                     </Button>
                     <Button
