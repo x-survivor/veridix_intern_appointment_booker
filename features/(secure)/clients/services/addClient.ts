@@ -1,6 +1,7 @@
 import { clientsType } from "@/shared/constants/types/clientsType";
 import { api } from "@/shared/lib/axiosInstance/api";
 import { toast } from "sonner";
+import axios, { AxiosError } from "axios";
 
 const addClient = async (data: clientsType) => {
   try {
@@ -10,7 +11,10 @@ const addClient = async (data: clientsType) => {
     }
     toast.success(response.data.message);
   } catch (error) {
-    throw error;
+    if (axios.isAxiosError(error)) {
+      console.log({ status: error.response?.status });
+      throw error;
+    }
   }
 };
 

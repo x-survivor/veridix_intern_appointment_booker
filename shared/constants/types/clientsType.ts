@@ -3,7 +3,9 @@ export type clientsType = {
     email: string,
     phone: string,
     sex: string,
-    age: number,
     dob: string,
-    address: string
+    country: string,
+    state: string,
+    city: string,
+    street_address: string
 }

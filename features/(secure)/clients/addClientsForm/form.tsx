@@ -24,9 +24,11 @@ const initialValues = {
     email: "",
     phone: "",
     sex: "",
-    age: 0,
     dob: "",
-    address: ""
+    country: "",
+    state: "",
+    city: "",
+    street_address: ""
 }
 
 const Form = ({ trigger, onTriggerChange, refetch, onEdit, onClose }: clientsForm) => {
@@ -38,9 +40,11 @@ const Form = ({ trigger, onTriggerChange, refetch, onEdit, onClose }: clientsFor
             email: onEdit.email,
             phone: onEdit.phone,
             sex: onEdit.sex,
-            age: onEdit.age,
             dob: onEdit.dob,
-            address: onEdit.address
+            country: onEdit.country,
+            state: onEdit.state,
+            city: onEdit.city,
+            street_address: onEdit.street_address
         }
     }
     const originalValues = isFormEdit(onEdit ?? undefined);
