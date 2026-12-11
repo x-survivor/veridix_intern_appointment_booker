@@ -1,11 +1,12 @@
 "use client";
 
 import { appointment } from "@/shared/constants/types/appointmentType";
+import axios from "axios";
 import { useState, useEffect, useCallback } from "react";
 import getAllData from "../services/getAllData";
 import type { filter } from "@/shared/constants/types/filterType";
 
-export default function useData(filter?: filter, pageLimit: number = 20) {
+export default function useData(filter?: filter, pageLimit: number = 10) {
   const [fetchedData, setFetchedData] = useState<appointment[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<{ message: string }>({ message: "" });
@@ -35,18 +36,31 @@ export default function useData(filter?: filter, pageLimit: number = 20) {
         };
         const data = await getAllData(pageNumber, requestFilter, limit);
 
-        const { rows, pagination, total, booked, cancelled, completed } = data;
-        setCurrentPage(pagination.page);
-        setPages(pagination.totalPages);
+        const { rows = [], pagination, total = 0, booked = 0, cancelled = 0, completed = 0 } = data ?? {};
+        setCurrentPage(pagination?.page ?? pageNumber);
+        setPages(pagination?.totalPages ?? 0);
         setFetchedData(rows);
-        setStatistics({ total, booked, cancelled, completed });
+        setStatistics({
+          total: Number(total),
+          booked: Number(booked),
+          cancelled: Number(cancelled),
+          completed: Number(completed),
+        });
 
         if (rows.length === 0) {
           setError({ message: "No Data Found" });
         }
-      } catch (error) {
-        console.error("Failed to fetch appointments", error);
-        setError({ message: "" });
+      } catch (err) {
+        console.error("Failed to fetch appointments", err);
+        const errorMessage = axios.isAxiosError(err)
+          ? err.response?.data?.message || err.message
+          : err instanceof Error
+            ? err.message
+            : "Failed to fetch appointments";
+        setFetchedData([]);
+        setPages(0);
+        setCurrentPage(1);
+        setError({ message: errorMessage });
       } finally {
         setLoading(false);
       }

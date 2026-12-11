@@ -7,30 +7,44 @@ import { filter } from "../constants/types/filterType";
 import { Dispatch, SetStateAction, useState } from "react";
 import { cn } from "@/shared/lib/utils";
 
-const DatePicker = ({ filter, setFilter }: { filter: string, setFilter: Dispatch<SetStateAction<filter>> }) => {
+const DatePicker = ({
+    filter,
+    setFilter,
+    className,
+}: {
+    filter: string;
+    setFilter: Dispatch<SetStateAction<filter>>;
+    className?: string;
+}) => {
     const [trigger, setTrigger] = useState(false);
     return (
         <Popover open={trigger} onOpenChange={setTrigger}>
-            <div className="flex justify-evenly items-center border border-input rounded-md">
-                <span onClick={() => setFilter(prev => ({ ...prev, filterByDate: "" }))}
-                    className={cn("w-10 hidden justify-center items-center hover:text-destructive hover:cursor-pointer text-foreground",
-                        filter && "flex"
-                    )}>
-                    <X className="w-4" />
+            <div className={cn("flex h-9 items-center rounded-md border border-input px-1", className)}>
+                <span
+                    onClick={() => setFilter((prev) => ({ ...prev, filterByDate: "" }))}
+                    className={cn(
+                        "hidden w-6 shrink-0 items-center justify-center text-foreground hover:cursor-pointer hover:text-destructive",
+                        filter && "flex",
+                    )}
+                >
+                    <X className="size-3.5" />
                 </span>
-                <PopoverTrigger render={
-                    <Button
-                        type="button"
-                        variant={"outline"}
-                        data-empty={!filter}
-                        className="justify-center text-left font-normal data-[empty=true]:text-muted-foreground border-0 hover:bg-sidebar hover:cursor-pointer"
-
-                    >
-                        <CalendarDays />
-                        {filter ? (filter) : <span>Filter By Date</span>}
-                        <ChevronDownIcon data-icon="inline-end" />
-                    </Button>
-                }
+                <PopoverTrigger
+                    render={
+                        <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            data-empty={!filter}
+                            className="h-full min-w-0 flex-1 justify-between border-0 px-2 text-left text-xs font-normal tracking-normal normal-case hover:cursor-pointer hover:bg-sidebar data-[empty=true]:text-muted-foreground"
+                        >
+                            <span className="flex min-w-0 items-center gap-1.5">
+                                <CalendarDays className="size-3.5 shrink-0" />
+                                <span className="truncate">{filter ? filter : "Filter By Date"}</span>
+                            </span>
+                            <ChevronDownIcon data-icon="inline-end" className="shrink-0" />
+                        </Button>
+                    }
                 />
             </div>
             <PopoverContent className="w-auto bg-sidebar" align="start">

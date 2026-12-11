@@ -1,50 +1,52 @@
 "use client";
 import { useState } from "react";
 import { Form } from "./addClientsForm/form";
-import { Button } from "@/shared/components/ui/button";
-import { Table } from "./ClientsTable/Table";
-import { clientsType } from "@/shared/constants/types/clientsType";
+import { ClientsTable } from "./ClientsTable/Table";
+import { usePatientsData } from "./hooks/usePatientsData";
 
 export const addButton = "bg-accent text-accent-foreground rounded-md hover:bg-accent/90 cursor-pointer";
-const initialValues = {
-    name: "",
-    email: "",
-    phone: "",
-    sex: "",
-    dob: "",
-    country: "",
-    state: "",
-    city: "",
-    street_address: ""
-}
-
 
 const ClientsPage = () => {
     const [formTrigger, setformTrigger] = useState<boolean>(false);
-    const [data, setData] = useState<clientsType>(initialValues);
+    const [pageLimit, setPageLimit] = useState<number>(10);
+    const {
+        patientsData,
+        isLoading,
+        isError,
+        currentPage,
+        totalData,
+        refetch,
+    } = usePatientsData(1, pageLimit);
 
     const openForm = () => {
-        setformTrigger(true)
-    }
+        setformTrigger(true);
+    };
 
     const closeForm = () => {
         setformTrigger(false);
-    }
-    const refetch = () => {
+    };
 
-    }
     return (
-        <section className="h-screen flex flex-col justify-center items-center">
-            <Table {...data} />
-            <Button className={`w-auto ${addButton}`} onClick={openForm}>Add Patient</Button>
+        <section className="flex min-h-0 w-full flex-1 flex-col overflow-hidden px-4 pb-24 lg:px-10 lg:pb-5">
+            <ClientsTable
+                data={patientsData}
+                isLoading={isLoading}
+                isError={isError}
+                total={totalData}
+                currentPage={currentPage}
+                pageLimit={pageLimit}
+                setPageLimit={setPageLimit}
+                refetch={refetch}
+                openForm={openForm}
+            />
             <Form
                 trigger={formTrigger}
                 onTriggerChange={setformTrigger}
-                refetch={refetch}
+                refetch={() => refetch(currentPage, pageLimit)}
                 onClose={closeForm}
             />
         </section>
-    )
-}
+    );
+};
 
 export { ClientsPage };

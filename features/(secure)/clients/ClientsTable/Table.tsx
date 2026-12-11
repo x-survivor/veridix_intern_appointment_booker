@@ -1,10 +1,74 @@
+import type { Dispatch, SetStateAction } from "react";
+import { Plus, RefreshCw } from "lucide-react";
 import { clientsType } from "@/shared/constants/types/clientsType";
+import { Table } from "@/shared/components/ui/table";
+import { Button } from "@/shared/components/ui/button";
+import { TableLIst } from "./TableList";
+import { ClientsTableHeader } from "./TableHeader";
+import { TablePaginationFooter } from "./TablePaginationFooter";
+import { addButton } from "../clientsPage";
 
-const Table = (data: clientsType) => {
+type TableType = {
+    data: clientsType[];
+    isLoading: boolean;
+    isError: string | undefined | null;
+    total: number;
+    currentPage: number;
+    pageLimit: number;
+    setPageLimit: Dispatch<SetStateAction<number>>;
+    refetch: (page?: number, limit?: number) => Promise<void>;
+    openForm: () => void;
+};
+
+const ClientsTable = ({
+    data,
+    isLoading,
+    isError,
+    total,
+    currentPage,
+    pageLimit,
+    setPageLimit,
+    refetch,
+    openForm,
+}: TableType) => {
     return (
-        <>
-        </>
-    )
-}
+        <section className="flex min-h-0 w-full flex-1 mt-3 flex-col overflow-hidden rounded-xl border border-border bg-sidebar shadow-sm">
+            <div className="flex shrink-0 items-center justify-between gap-4 border-b border-border px-6 py-4">
+                <div className="flex items-center gap-3 whitespace-nowrap">
+                    <h1 className="text-xl font-bold text-foreground lg:text-2xl">
+                        Patients Table
+                    </h1>
+                    <Button
+                        onClick={() => void refetch(currentPage, pageLimit)}
+                        variant="ghost"
+                        size="icon-sm"
+                        aria-label="Refresh patients"
+                        className="rounded-full shadow-sm hover:cursor-pointer hover:bg-background hover:shadow-md"
+                    >
+                        <RefreshCw />
+                    </Button>
+                </div>
+                <Button className={`w-auto ${addButton}`} onClick={openForm}>
+                    <Plus /> Add Patient
+                </Button>
+            </div>
 
-export {Table};
+            <div className="flex min-h-0 flex-1 flex-col overflow-hidden **:data-[slot=table-container]:min-h-0 **:data-[slot=table-container]:flex-1 **:data-[slot=table-container]:overflow-auto [&_[data-slot=table-container]]:scrollbar-thin [&_[data-slot=table-container]]:scrollbar-track-sidebar [&_[data-slot=table-container]]:scrollbar-thumb-foreground">
+                <Table className="w-full rounded-none border-0">
+                    <ClientsTableHeader />
+                    <TableLIst data={data} isLoading={isLoading} isError={isError} />
+                </Table>
+            </div>
+
+            <TablePaginationFooter
+                total={total}
+                currentPage={currentPage}
+                pageLimit={pageLimit}
+                setPageLimit={setPageLimit}
+                refetch={refetch}
+            />
+        </section>
+    );
+};
+
+export { ClientsTable };

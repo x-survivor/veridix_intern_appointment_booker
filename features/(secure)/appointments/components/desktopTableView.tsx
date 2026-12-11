@@ -1,6 +1,5 @@
-import { cn } from "@/shared/lib/utils";
 import { Dispatch, SetStateAction } from "react";
-import { Plus, RefreshCw, ChevronRight, ChevronLeft, RotateCw } from "lucide-react";
+import { Plus, RefreshCw, RotateCw } from "lucide-react";
 
 import { Button } from "@/shared/components/ui/button";
 import {
@@ -11,10 +10,10 @@ import {
   TableHeader,
   TableRow,
 } from "@/shared/components/ui/table";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/components/ui/select";
 
 import { DatePicker } from "@/shared/components/datePicker";
 import { AppointmentCard } from "@/shared/components/appointmendCard";
+import { TablePaginationFooter } from "@/shared/components/tablePaginationFooter";
 import { FilterSelection } from "./filterSelection";
 
 import { doctors } from "@/shared/constants/datasets/doctors";
@@ -27,120 +26,145 @@ import { appointment } from "@/shared/constants/types/appointmentType";
 import { LoadingSkeleton } from "@/shared/components/loadingSkeleton";
 import { ErrorSkeleton } from "@/shared/components/errorSkeleton";
 
-const DesktopView = (
-  {
-    filter,
-    setFilter,
-    onCreateAppointment,
-    onEditAppointment,
-    filteredData,
-    loading,
-    error,
-    refetch,
-    pages,
-    pageLimit,
-    currentPage,
-  }: {
-    filter: filter;
-    filteredData: appointment[];
-    loading: boolean;
-    error: { message: string };
-    onCreateAppointment: () => void;
-    onEditAppointment: (data: appointment) => void;
-    setFilter: Dispatch<SetStateAction<filter>>;
-    refetch: (page?: number, limit?: number) => Promise<void>;
-    pages: number;
-    pageLimit: { value: number; setValue: Dispatch<SetStateAction<number>> };
-    currentPage: number;
-  },
-) => {
-  const { value: limit, setValue: setLimit } = pageLimit;
-  const visiblePages = 5;
-  const startPage = Math.max(
-    1,
-    Math.min(currentPage - 2, pages - visiblePages + 1),
-  );
-  const endPage = Math.min(pages, startPage + visiblePages - 1);
-  const pageNumbers = Array.from(
-    { length: endPage - startPage + 1 },
-    (_, index) => startPage + index,
-  );
+type DesktopViewProps = {
+  filter: filter;
+  filteredData: appointment[];
+  loading: boolean;
+  error: { message: string };
+  onCreateAppointment: () => void;
+  onEditAppointment: (data: appointment) => void;
+  setFilter: Dispatch<SetStateAction<filter>>;
+  refetch: (page?: number, limit?: number) => Promise<void>;
+  total: number;
+  pageLimit: number;
+  setPageLimit: Dispatch<SetStateAction<number>>;
+  currentPage: number;
+};
+
+const DesktopView = ({
+  filter,
+  setFilter,
+  onCreateAppointment,
+  onEditAppointment,
+  filteredData,
+  loading,
+  error,
+  refetch,
+  total,
+  pageLimit,
+  setPageLimit,
+  currentPage,
+}: DesktopViewProps) => {
   const isFilterInitial = Object.values(InitalFilter).every(
     (value, key) => value === Object.values(filter)[key],
   );
+
   return (
-    <section className="hidden min-h-0 flex-col gap-3 rounded-xl bg-sidebar py-3 shadow-sm lg:mb-5 lg:flex lg:flex-1 2xl:mt-5">
-      <div className="flex shrink-0 items-center justify-between gap-4 px-4">
-        <div className="flex items-center gap-3 whitespace-nowrap font-bold lg:text-xl">
-          <h1>Appointments Table</h1>
+    <section className="hidden min-h-0 w-full flex-1 flex-col overflow-hidden rounded-xl border border-border bg-sidebar shadow-sm lg:flex">
+      <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border px-4 py-3 xl:px-6 xl:py-4">
+        <div className="flex shrink-0 items-center gap-2 whitespace-nowrap">
+          <h1 className="text-lg font-bold text-foreground xl:text-2xl">
+            Appointments Table
+          </h1>
           <Button
-            onClick={() => refetch(1, limit)}
+            onClick={() => void refetch(currentPage, pageLimit)}
             variant="ghost"
+            size="icon-sm"
             aria-label="Refresh appointments"
-            className="aspect-square rounded-full p-1 shadow-sm hover:cursor-pointer hover:bg-sidebar hover:shadow-md"
+            className="rounded-full shadow-sm hover:cursor-pointer hover:bg-background hover:shadow-md"
           >
             <RefreshCw />
           </Button>
           <Button
             onClick={() => setFilter(InitalFilter)}
             variant="ghost"
+            size="sm"
             disabled={isFilterInitial}
-            className={"cursor-pointer rounded-md bg-linear-to-t from-destructive/5 to-sidebar active:bg-sidebar border border-border"}
+            className="cursor-pointer rounded-md border border-border bg-linear-to-t from-destructive/5 to-sidebar px-2.5 active:bg-sidebar"
           >
-            <RotateCw className="mr-2 h-auto w-4" />
+            <RotateCw className="h-auto w-3.5" />
             Reset
           </Button>
         </div>
-        <div className="flex w-1/2 justify-end gap-2">
+
+        <div className="flex min-w-0 flex-1 items-center justify-end gap-2">
           <FilterSelection
             filter={filter?.filterByDoctor}
             setFilter={setFilter}
             data={doctors}
             title="Doctor Name"
+            className="min-w-0 flex-1 max-w-44"
           />
           <FilterSelection
             filter={filter?.filterByStatus}
             setFilter={setFilter}
             data={status}
             title="Status"
+            className="min-w-0 flex-1 max-w-40"
           />
-          <DatePicker filter={filter?.filterByDate} setFilter={setFilter} />
+          <DatePicker
+            filter={filter?.filterByDate}
+            setFilter={setFilter}
+            className="min-w-0 flex-1 max-w-44"
+          />
           <Button
             onClick={onCreateAppointment}
-            className="rounded-md bg-accent text-accent-foreground hover:cursor-pointer hover:bg-accent/95"
+            size="sm"
+            className="shrink-0 rounded-md bg-accent px-3 text-accent-foreground hover:cursor-pointer hover:bg-accent/90 xl:px-4"
           >
             <Plus /> Appointment
           </Button>
         </div>
       </div>
 
-      <Table className="w-full shrink-0">
-        <TableHeader className="bg-sidebar">
-          <TableRow className="flex w-full items-center gap-x-3 bg-background font-bold hover:bg-background">
-            <TableHead className="flex w-8 shrink-0 justify-center px-2 text-center font-bold" aria-label="Patient initials" />
-            <TableHead className="flex min-w-0 flex-2 px-2 items-center font-bold text-lg text-foreground">Patient Name</TableHead>
-            <TableHead className="flex min-w-0 flex-[1.9] px-0 items-center font-bold text-foreground">Appointment Date</TableHead>
-            <TableHead className="flex min-w-0 flex-1 justify-center items-center px-0 text-center font-bold text-foreground">Start Time</TableHead>
-            <TableHead className="flex min-w-0 flex-2 justify-center items-center px-0 text-center font-bold text-foreground">Doctor Name</TableHead>
-            <TableHead className="flex min-w-0 flex-[1.2] justify-center items-center px-0 text-center font-bold text-foreground">Action</TableHead>
-            <TableHead className="flex min-w-0 flex-[1.3] justify-center items-center px-1 text-center font-bold text-foreground">Status</TableHead>
-          </TableRow>
-        </TableHeader>
-      </Table>
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden [&_[data-slot=table-container]]:min-h-0 [&_[data-slot=table-container]]:flex-1 [&_[data-slot=table-container]]:overflow-auto [&_[data-slot=table-container]]:scrollbar-thin [&_[data-slot=table-container]]:scrollbar-track-sidebar [&_[data-slot=table-container]]:scrollbar-thumb-foreground">
+        <Table className="w-full rounded-none border-0">
+          <TableHeader className="sticky top-0 z-10 bg-background shadow-[inset_0_-1px_0_0_var(--border)]">
+            <TableRow className="hover:bg-background">
+              <TableHead className="w-12 px-4" aria-label="Patient initials" />
+              <TableHead className="px-4 font-bold text-foreground">
+                Patient Name
+              </TableHead>
+              <TableHead className="px-4 font-bold text-foreground">
+                Appointment Date
+              </TableHead>
+              <TableHead className="px-4 text-center font-bold text-foreground">
+                Start Time
+              </TableHead>
+              <TableHead className="px-4 text-center font-bold text-foreground">
+                Doctor Name
+              </TableHead>
+              <TableHead className="px-4 text-center font-bold text-foreground">
+                Action
+              </TableHead>
+              <TableHead className="px-4 text-center font-bold text-foreground">
+                Status
+              </TableHead>
+            </TableRow>
+          </TableHeader>
 
-      <div className="min-h-0 px-4 flex-1 overflow-y-auto overflow-x-hidden scrollbar-thin scrollbar-track-sidebar scrollbar-thumb-foreground">
-        <Table className="w-full">
-          <TableBody className="flex w-full flex-col">
+          <TableBody className="w-full">
             {loading ? (
-              <TableRow className="flex min-h-40 items-center justify-center">
-                <TableCell colSpan={7} className="border-0 text-center">
-                  <LoadingSkeleton />
+              <TableRow className="hover:bg-transparent">
+                <TableCell colSpan={7} className="border-0 py-12 text-center">
+                  <div className="mx-auto w-16">
+                    <LoadingSkeleton />
+                  </div>
                 </TableCell>
               </TableRow>
             ) : error.message ? (
-              <TableRow className="flex min-h-30 items-center justify-center">
-                <TableCell colSpan={7} className="border-0 text-center">
-                  <ErrorSkeleton error={error}/>
+              <TableRow className="hover:bg-transparent">
+                <TableCell colSpan={7} className="border-0 py-8 text-center">
+                  <ErrorSkeleton error={error} />
+                </TableCell>
+              </TableRow>
+            ) : filteredData.length === 0 ? (
+              <TableRow className="hover:bg-transparent">
+                <TableCell
+                  colSpan={7}
+                  className="border-0 py-12 text-center text-muted-foreground"
+                >
+                  No appointments found.
                 </TableCell>
               </TableRow>
             ) : (
@@ -156,9 +180,12 @@ const DesktopView = (
                       onEditAppointment(data);
                     }
                   }}
-                  className="flex w-full cursor-pointer items-center gap-x-3 border-b border-border/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="h-14 cursor-pointer border-b border-border/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  <AppointmentCard data={data} refetch={refetch} />
+                  <AppointmentCard
+                    data={data}
+                    refetch={() => refetch(currentPage, pageLimit)}
+                  />
                 </TableRow>
               ))
             )}
@@ -166,93 +193,14 @@ const DesktopView = (
         </Table>
       </div>
 
-      <nav aria-label="Appointment pages" className="flex items-center justify-between gap-2 px-4">
-        <div className="navButtons flex">
-          <Button
-            onClick={() => refetch(currentPage - 1, limit)}
-            variant="ghost"
-            aria-label="Previous page"
-            disabled={currentPage <= 1}
-            className="aspect-square rounded-md p-1 text-foreground hover:cursor-pointer hover:bg-muted hover:text-muted-foreground"
-          >
-            <ChevronLeft />
-          </Button>
-          <div className="flex items-center justify-center gap-2">
-            {startPage > 1 && (
-              <>
-                <Button
-                  onClick={() => refetch(1, limit)}
-                  variant="ghost"
-                  className={cn(
-                    "aspect-square cursor-pointer rounded-md border border-border p-1 text-foreground hover:bg-muted",
-                    currentPage === 1 && "border-primary bg-primary text-primary-foreground hover:bg-primary/90",
-                  )}
-                >
-                  1
-                </Button>
-                {startPage > 2 && <span>...</span>}
-              </>
-            )}
-
-            {pageNumbers.map((page) => (
-              <Button
-                key={page}
-                onClick={() => refetch(page, limit)}
-                variant="ghost"
-                className={cn(
-                  "aspect-square cursor-pointer rounded-md border border-border p-1 text-foreground hover:bg-muted",
-                  currentPage === page && "border-primary bg-primary text-primary-foreground hover:bg-primary/90",
-                )}
-              >
-                {page}
-              </Button>
-            ))}
-
-            {endPage < pages && (
-              <>
-                {endPage < pages - 1 && <span>...</span>}
-                <Button
-                  onClick={() => refetch(pages)}
-                  variant="ghost"
-                  className={cn(
-                    "aspect-square cursor-pointer rounded-md border border-border p-1 text-foreground hover:bg-muted",
-                    currentPage === pages && "border-primary bg-primary text-primary-foreground hover:bg-primary/90",
-                  )}
-                >
-                  {pages}
-                </Button>
-              </>
-            )}
-          </div>
-          <Button
-            onClick={() => refetch(currentPage + 1, limit)}
-            variant="ghost"
-            aria-label="Next page"
-            disabled={pages === 0 || currentPage >= pages}
-            className="aspect-square rounded-md p-1 text-foreground hover:cursor-pointer hover:bg-muted hover:text-muted-foreground"
-          >
-            <ChevronRight />
-          </Button>
-        </div>
-        <div className="limitSelector mr-2">
-          <Select
-            value={String(limit)}
-            onValueChange={(value) => {
-              if (value !== null) setLimit(Number(value));
-            }}
-          >
-            <SelectTrigger>
-              <SelectValue placeholder="Rows per page" />
-            </SelectTrigger>
-            <SelectContent className="w-20 rounded-md">
-              <SelectItem className={"w-20"} value="10">10</SelectItem>
-              <SelectItem className={"w-20"} value="20">20</SelectItem>
-              <SelectItem className={"w-20"} value="50">50</SelectItem>
-              <SelectItem className={"w-20"} value="100">100</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-      </nav>
+      <TablePaginationFooter
+        total={total}
+        currentPage={currentPage}
+        pageLimit={pageLimit}
+        setPageLimit={setPageLimit}
+        refetch={refetch}
+        itemLabel="appointments"
+      />
     </section>
   );
 };

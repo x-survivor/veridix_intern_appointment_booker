@@ -17,10 +17,10 @@ import { appointment } from "@/shared/constants/types/appointmentType";
 const AppointmentPage = () => {
     const [dialogTrigger, setDialogTrigger] = useState(false);
     const [filterDialog, setFilterDialog] = useState(false);
-    const [pageLimit, setPageLimit] = useState<number>(20);
+    const [pageLimit, setPageLimit] = useState<number>(10);
     const [appointmentToEdit, setAppointmentToEdit] = useState<appointment | null>(null);
     const [filter, setFilter] = useState<filter>(InitalFilter);
-    const { filteredData, loading, error, refetch, pages, statistics, currentPage } = useData(filter, pageLimit);
+    const { filteredData, loading, error, refetch, statistics, currentPage } = useData(filter, pageLimit);
 
     const openCreateAppointment = () => {
         setAppointmentToEdit(null);
@@ -36,9 +36,9 @@ const AppointmentPage = () => {
     };
 
     return (
-        <section className="w-full min-h-0 px-10 flex flex-col gap-2 mb-25 lg:mb-0 lg:flex-1 lg:overflow-hidden">
+        <section className="flex min-h-0 w-full flex-1 flex-col gap-3 px-4 pb-24 lg:overflow-hidden lg:px-10 lg:pb-5">
             <Toaster />
-            <div className="flex flex-col lg:flex-row gap-2">
+            <div className="flex shrink-0 flex-col gap-2 lg:flex-row">
                 <StatisticsCard title="Total" count={statistics.total} />
                 <StatisticsCard title="Booked" count={statistics.booked} />
                 <StatisticsCard title="Cancelled" count={statistics.cancelled} />
@@ -48,7 +48,7 @@ const AppointmentPage = () => {
                 key={appointmentToEdit?.id ?? "new-appointment"}
                 dialogTrigger={dialogTrigger}
                 setDialogTrigger={setDialogTrigger}
-                refetch={refetch}
+                refetch={() => refetch(currentPage, pageLimit)}
                 appointmentToEdit={appointmentToEdit}
                 onClose={closeAppointmentForm}
             />
@@ -63,8 +63,9 @@ const AppointmentPage = () => {
                 loading={loading}
                 error={error}
                 refetch={refetch}
-                pages={pages}
-                pageLimit={{ value: pageLimit, setValue: setPageLimit }}
+                total={statistics.total}
+                pageLimit={pageLimit}
+                setPageLimit={setPageLimit}
                 currentPage={currentPage}
             />
 

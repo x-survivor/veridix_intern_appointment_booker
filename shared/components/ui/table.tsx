@@ -8,7 +8,7 @@ function Table({
     <div data-slot="table-container" className="relative w-full overflow-x-auto">
       <table
         data-slot="table"
-        className={cn("w-full caption-bottom text-sm", className)}
+        className={cn("w-full caption-bottom text-sm border rounded-md", className)}
         {...props}
       />
     </div>
@@ -90,7 +90,7 @@ function TableCell({
   return (
     <td
       data-slot="table-cell"
-      className={cn("p-2 align-middle whitespace-nowrap", className)}
+      className={cn("p-2 align-middle whitespace-nowrap px-3", className)}
       {...props}
     />
   );
