@@ -117,7 +117,7 @@ const DesktopView = ({
         </div>
       </div>
 
-      <div className="flex min-h-0 flex-1 flex-col overflow-hidden **:data-[slot=table-container]:min-h-0 **:data-[slot=table-container]:flex-1 **:data-[slot=table-container]:overflow-auto [&_[data-slot=table-container]]:scrollbar-thin [&_[data-slot=table-container]]:scrollbar-track-sidebar [&_[data-slot=table-container]]:scrollbar-thumb-foreground">
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden **:data-[slot=table-container]:min-h-0 **:data-[slot=table-container]:flex-1 **:data-[slot=table-container]:overflow-auto **:data-[slot=table-container]:scrollbar-thin **:data-[slot=table-container]:scrollbar-track-sidebar **:data-[slot=table-container]:scrollbar-thumb-foreground">
         <Table className="w-full rounded-none border-0">
           <TableHeader className="sticky top-0 z-10 bg-background shadow-[inset_0_-1px_0_0_var(--border)]">
             <TableRow className="hover:bg-background">
