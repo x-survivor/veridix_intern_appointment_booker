@@ -11,7 +11,10 @@ import { Sex } from "./formComponents/sex";
 import { Address } from "./formComponents/address";
 import { addClient } from "../services/addClient";
 import { Toaster } from "@/shared/components/ui/sonner";
-import { format, isValid, parse } from "date-fns"
+import { toast } from "sonner";
+import axios from "axios";
+import { format, isValid, parse } from "date-fns";
+import { api } from "@/shared/lib/axiosInstance/api";
 
 type clientsForm = {
     trigger: boolean,
@@ -62,14 +65,25 @@ const Form = ({ trigger, onTriggerChange, refetch, onEdit, onClose }: clientsFor
     const onSubmit = async (data: clientsType) => {
         try {
             if (onEdit) {
+                if (!onEdit.id) {
+                    toast.error("Patient ID is missing.");
+                    return;
+                }
                 const updatedFields = (Object.keys(dirtyFields) as (keyof clientsType)[]).reduce(
                     (acc, key) => {
-                        acc[key] = getValues(key);
+                        const value = getValues(key);
+                        if (key === "email" && value === "") return acc;
+                        acc[key] = value;
                         return acc;
                     },
                     {} as Record<string, unknown>
-                );;
-                console.log(updatedFields);
+                );
+                if (Object.keys(updatedFields).length === 0) {
+                    toast.info("No patient details changed.");
+                    return;
+                }
+                const response = await api.patch(`/api/patients/${onEdit.id}`, updatedFields);
+                toast.success(response.data?.message || "Patient updated successfully.");
                 reset(initialValues);
             }
             else {
@@ -79,9 +93,14 @@ const Form = ({ trigger, onTriggerChange, refetch, onEdit, onClose }: clientsFor
             await refetch();
             onClose();
         } catch (error) {
-            throw error;
-        } finally {
-
+            if (onEdit) {
+                const message = axios.isAxiosError(error)
+                    ? error.response?.data?.message
+                    : error instanceof Error
+                        ? error.message
+                        : undefined;
+                toast.error(typeof message === "string" ? message : "Unable to update patient.");
+            }
         }
     }
     const handleFormClose = (open: boolean) => {
@@ -92,7 +111,7 @@ const Form = ({ trigger, onTriggerChange, refetch, onEdit, onClose }: clientsFor
     }
     return (
         <FormProvider {...methods}>
-            <Toaster />
+            <Toaster position="top-center"/>
             <Dialog open={trigger} onOpenChange={handleFormClose}>
                 <DialogContent className="rounded-md">
                     <DialogHeader>

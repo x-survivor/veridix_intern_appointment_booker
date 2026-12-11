@@ -73,7 +73,7 @@ export async function POST(request: NextRequest) {
     const validation = clientsSchema.safeParse(await request.json());
     if (!validation.success) {
       return NextResponse.json(
-        { success: false, message: validation.error.issues },
+        { success: false, message: validation.error.issues[0].message },
         { status: 400 },
       );
     }

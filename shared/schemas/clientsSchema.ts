@@ -16,11 +16,13 @@ export const clientsSchema = z.object({
     .regex(/^[a-zA-Z\s']+$/, "Name can only include Alphabet and Space"),
   email: z
     .string()
+    .trim()
     .regex(
       /^(?:[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}|[a-zA-Z0-9_]+)$/,
       "Invalid email address",
     )
-    .optional(),
+    .optional()
+    .or(z.literal("")),
   phone: z
     .string()
     .trim()
