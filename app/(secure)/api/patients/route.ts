@@ -106,11 +106,11 @@ export async function POST(request: NextRequest) {
       ].map((value) => value ?? null),
     );
     if (result.affectedRows === 0) {
-      return {
+      return NextResponse.json({
         success: false,
         message: "Failed to create Patient",
         status: 500,
-      };
+      });
     }
     return NextResponse.json(
       { success: true, message: "Patient Added" },
