@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTheme } from "next-themes";
 import { usePathname, useRouter } from "next/navigation";
 import { Button } from "./ui/button"
@@ -9,13 +9,22 @@ import { cn } from "../lib/utils"
 import { logout } from "../lib/logout";
 
 const Header = () => {
-    const [isExtended, setIsExptended] = useState(false);
+    const [isExtended, setIsExptended] = useState<boolean>();
     const pathname = usePathname();
     const activePage = pathname === "/" ? "/" : pathname.split("/")[1] ?? "";
     const { setTheme } = useTheme();
     const router = useRouter();
 
     const activeTab = "border-l-2 border-l-accent border-r-2 border-r-accent bg-background rounded-md"
+
+    useEffect(() => {
+        const setExtended = () => {
+            if(localStorage.getItem("isExtended") === "true"){
+                setIsExptended(true);
+            }
+        }
+        setExtended();
+    }, [isExtended])
 
     const handleLogout = async () => {
         await logout();
@@ -35,7 +44,7 @@ const Header = () => {
                 )}>
                     <span
                         className="hover:cursor-pointer hover:bg-transparent"
-                        onClick={() => setIsExptended(!isExtended)}
+                        onClick={() => {setIsExptended(!isExtended); localStorage.setItem("isExtended", String(!isExtended))}}
                     >
                         {
                             isExtended ? <PanelLeftClose className="w-5 h-auto" /> : <PanelLeftOpen className="w-5 h-auto" />
@@ -43,9 +52,9 @@ const Header = () => {
                     </span>
                 </div>
                 <div className="w-full grow flex flex-col py-2 justify-start items-start">
-                    <Button variant="ghost" className={cn("w-full hover:cursor-pointer hover:bg-transparent flex justify-start gap-3 px-4", 
+                    <Button variant="ghost" className={cn("w-full hover:cursor-pointer hover:bg-transparent flex justify-start gap-3 px-4",
                         activePage === "/" && activeTab
-                    )} onClick={()=>handleNavigation("/")}>
+                    )} onClick={() => handleNavigation("/")}>
                         <House />
                         <span className={cn("hidden",
                             isExtended && "flex opacity-100 transition-all transition-discrete duration-700 starting:opacity-0 delay-50",
@@ -53,7 +62,7 @@ const Header = () => {
                             Home
                         </span>
                     </Button>
-                    <Button variant="ghost" className={cn("w-full hover:cursor-pointer hover:bg-transparent flex justify-start gap-3 px-4", 
+                    <Button variant="ghost" className={cn("w-full hover:cursor-pointer hover:bg-transparent flex justify-start gap-3 px-4",
                         activePage === "appointments" && activeTab
                     )} onClick={() => handleNavigation("/appointments")}>
                         <ClipboardList />
@@ -63,7 +72,7 @@ const Header = () => {
                             Appointments
                         </span>
                     </Button>
-                    <Button variant="ghost" className={cn("w-full hover:cursor-pointer hover:bg-transparent flex justify-start gap-3 px-4", 
+                    <Button variant="ghost" className={cn("w-full hover:cursor-pointer hover:bg-transparent flex justify-start gap-3 px-4",
                         activePage === "clients" && activeTab
                     )} onClick={() => handleNavigation("/clients")}>
                         <Users />

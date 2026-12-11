@@ -19,7 +19,7 @@ export async function GET(request: NextRequest) {
     const offset = (page - 1) * limit;
 
     const [rows] = await connection.execute<RowDataPacket[]>(
-      "SELECT * FROM patients ORDER BY created_at DESC LIMIT ? OFFSET ?",
+      "SELECT * FROM patients ORDER BY id DESC LIMIT ? OFFSET ?",
       [limit, offset],
     );
 
@@ -69,7 +69,7 @@ export async function POST(request: NextRequest) {
   if (!getAuthenticatedUser(request)) return unauthorizedResponse();
   const connection = await db.getConnection();
   try {
-    const created_at = new Date();
+    const created_at = new Date().toString();
     const validation = clientsSchema.safeParse(await request.json());
     if (!validation.success) {
       return NextResponse.json(

@@ -31,12 +31,6 @@ const TableLIst = ({ data, isLoading, isError, editForm }: TableListType) => {
                             <ErrorSkeleton message={isError} />
                         </TableCell>
                     </TableRow>
-                ) : data.length === 0 ? (
-                    <TableRow className="hover:bg-transparent">
-                        <TableCell colSpan={6} className="border-0 py-12 text-center text-muted-foreground">
-                            No patients found.
-                        </TableCell>
-                    </TableRow>
                 ) : (
                     data.map((value, index) => {
                         const parsedDate = new Date(value.dob);

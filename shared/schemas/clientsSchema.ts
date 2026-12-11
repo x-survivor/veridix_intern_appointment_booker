@@ -7,6 +7,9 @@ const isValidDate = (value: string) => {
   return isValid(date) && format(date, "yyyy-MM-dd") === value;
 };
 
+const locationNameRegex = /^(?=.*\p{L})[\p{L}\p{M}\d\s'’.,()\-/&]+$/u;
+const streetAddressRegex = /^(?=.*[\p{L}\d])[\p{L}\p{M}\d\s'’.,#()\-/&:]+$/u;
+
 export const clientsSchema = z.object({
   name: z
     .string()
@@ -29,11 +32,28 @@ export const clientsSchema = z.object({
     .regex(/^\+?\d{10,13}$/, "Invalid phone number"),
   sex: z.enum(["male", "female", "other", "prefer-not-to-say"]),
   dob: z.string().refine(isValidDate, "Invalid date"),
-  country: z.string().trim().regex(/^\w+$/, "Invalid Country Name"),
-  state: z.string().trim().regex(/^\w+$/, "Invalid State Name"),
-  city: z.string().trim().regex(/^\w+$/, "Invalid City Name"),
+  country: z
+    .string()
+    .trim()
+    .min(1, "Country is required")
+    .max(100, "Country name cannot exceed 100 characters")
+    .regex(locationNameRegex, "Invalid Country Name"),
+  state: z
+    .string()
+    .trim()
+    .min(1, "State is required")
+    .max(100, "State name cannot exceed 100 characters")
+    .regex(locationNameRegex, "Invalid State Name"),
+  city: z
+    .string()
+    .trim()
+    .min(1, "City is required")
+    .max(100, "City name cannot exceed 100 characters")
+    .regex(locationNameRegex, "Invalid City Name"),
   street_address: z
     .string()
     .trim()
-    .regex(/^[\d\w\s.]+$/, "Invalid Street Address"),
+    .min(1, "Street address is required")
+    .max(255, "Street address cannot exceed 255 characters")
+    .regex(streetAddressRegex, "Invalid Street Address"),
 });

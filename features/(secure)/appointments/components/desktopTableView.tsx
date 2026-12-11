@@ -158,15 +158,6 @@ const DesktopView = ({
                   <ErrorSkeleton error={error} />
                 </TableCell>
               </TableRow>
-            ) : filteredData.length === 0 ? (
-              <TableRow className="hover:bg-transparent">
-                <TableCell
-                  colSpan={7}
-                  className="border-0 py-12 text-center text-muted-foreground"
-                >
-                  No appointments found.
-                </TableCell>
-              </TableRow>
             ) : (
               filteredData.map((data) => (
                 <TableRow
