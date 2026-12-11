@@ -1,7 +1,7 @@
 import { clientsType } from "@/shared/constants/types/clientsType";
 import { api } from "@/shared/lib/axiosInstance/api";
 import { toast } from "sonner";
-import axios, { AxiosError } from "axios";
+import axios from "axios";
 
 const addClient = async (data: clientsType) => {
   try {

@@ -15,6 +15,8 @@ const Header = () => {
     const { setTheme } = useTheme();
     const router = useRouter();
 
+    const activeTab = "border-l-2 border-l-accent border-r-2 border-r-accent bg-background rounded-md"
+
     const handleLogout = async () => {
         await logout();
         router.replace("/login");
@@ -42,7 +44,7 @@ const Header = () => {
                 </div>
                 <div className="w-full grow flex flex-col py-2 justify-start items-start">
                     <Button variant="ghost" className={cn("w-full hover:cursor-pointer hover:bg-transparent flex justify-start gap-3 px-4", 
-                        activePage === "/" && "border-l-2 border-accent"
+                        activePage === "/" && activeTab
                     )} onClick={()=>handleNavigation("/")}>
                         <House />
                         <span className={cn("hidden",
@@ -52,7 +54,7 @@ const Header = () => {
                         </span>
                     </Button>
                     <Button variant="ghost" className={cn("w-full hover:cursor-pointer hover:bg-transparent flex justify-start gap-3 px-4", 
-                        activePage === "appointments" && "border-l-2 border-l-accent"
+                        activePage === "appointments" && activeTab
                     )} onClick={() => handleNavigation("/appointments")}>
                         <ClipboardList />
                         <span className={cn("hidden",
@@ -62,7 +64,7 @@ const Header = () => {
                         </span>
                     </Button>
                     <Button variant="ghost" className={cn("w-full hover:cursor-pointer hover:bg-transparent flex justify-start gap-3 px-4", 
-                        activePage === "clients" && "border-l-2 border-l-accent"
+                        activePage === "clients" && activeTab
                     )} onClick={() => handleNavigation("/clients")}>
                         <Users />
                         <span className={cn("hidden",

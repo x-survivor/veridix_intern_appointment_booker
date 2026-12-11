@@ -2,9 +2,68 @@ import { NextRequest, NextResponse } from "next/server";
 import { getAuthenticatedUser, unauthorizedResponse } from "@/shared/lib/jwt";
 import { clientsSchema } from "@/shared/schemas/clientsSchema";
 import db from "@/shared/lib/database/db";
-import { ResultSetHeader } from "mysql2";
+import { ResultSetHeader, RowDataPacket } from "mysql2";
 
-export function GET() {}
+export async function GET(request: NextRequest) {
+  if (!getAuthenticatedUser(request)) return unauthorizedResponse();
+  const connection = await db.getConnection();
+  try {
+    const page = Math.max(
+      1,
+      Number(request.nextUrl.searchParams.get("page") ?? 1),
+    );
+    const limit = Math.max(
+      1,
+      Number(request.nextUrl.searchParams.get("limit") ?? 10),
+    );
+    const offset = (page - 1) * limit;
+
+    const [rows] = await connection.execute<RowDataPacket[]>(
+      "SELECT * FROM patients ORDER BY created_at DESC LIMIT ? OFFSET ?",
+      [limit, offset],
+    );
+
+    if (rows.length <= 0) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "No Patient Found",
+        },
+        {
+          status: 404,
+        },
+      );
+    }
+
+    const [count] = await db.execute<RowDataPacket[]>(
+      `SELECT COUNT(*) AS total FROM patients`,
+      [],
+    );
+
+    const { total } = count[0];
+    const totalPages = Math.ceil(total / limit);
+
+    return NextResponse.json({
+      success: true,
+      rows,
+      total,
+      pagination: {
+        page,
+        limit,
+        totalPages,
+        hasNextPage: page < totalPages,
+        hasPreviousPage: page > 1,
+      },
+    });
+  } catch (error) {
+    const message =
+      error instanceof Error ? error.message : "Failed to fetch patients";
+    console.error(message);
+    return NextResponse.json({ success: false, message }, { status: 500 });
+  } finally {
+    connection.release();
+  }
+}
 
 export async function POST(request: NextRequest) {
   if (!getAuthenticatedUser(request)) return unauthorizedResponse();
