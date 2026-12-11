@@ -79,6 +79,7 @@ const Form = ({ trigger, onTriggerChange, refetch, onEdit, onClose }: clientsFor
     }
     const handleFormClose = () => {
         onTriggerChange(false);
+        reset();
     }
     return (
         <FormProvider {...methods}>

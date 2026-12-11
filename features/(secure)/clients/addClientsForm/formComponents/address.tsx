@@ -233,6 +233,7 @@ const Address = () => {
                             aria-invalid={Boolean(fieldState.error)}
                             {...field}
                             value={field.value ?? ""}
+                            placeholder="Enter Street Address"
                         />
                         {fieldState.error && <Label className="text-destructive">{fieldState.error.message}</Label>}
                     </div>

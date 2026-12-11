@@ -21,7 +21,9 @@ const Name = () => {
                         message: "Name can only include Alphabet"
                     },
                     required: { value: true, message: "Patient name is required" }
-                })} />
+                })} 
+                placeholder="Enter Patient Name"/>
+            {error && <Label className="text-destructive">{error.message}</Label>}
         </div>
     )
 }

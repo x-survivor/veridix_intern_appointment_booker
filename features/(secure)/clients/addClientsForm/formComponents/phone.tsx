@@ -18,6 +18,7 @@ const Phone = () => {
                 className={cn("rounded-md px-2 border border-input placeholder:text-muted-foreground", error && "border-destructive")}
                 aria-invalid={Boolean(error)}
                 {...register("phone", { required: "Phone number is required" })}
+                placeholder="Enter Phone Details"
             />
             {error && <Label className="text-destructive">{error.message}</Label>}
         </div>

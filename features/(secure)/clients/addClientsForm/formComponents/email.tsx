@@ -10,7 +10,7 @@ const Email = () => {
 
     return (
         <div className="space-y-2">
-            <Label htmlFor="client-email">Email</Label>
+            <Label htmlFor="client-email">Email (Optional)</Label>
             <Input
                 id="client-email"
                 type="email"
@@ -23,6 +23,7 @@ const Email = () => {
                         message: "Enter a valid email address",
                     },
                 })}
+                placeholder="Enter a valid Email"
             />
             {error && <Label className="text-destructive">{error.message}</Label>}
         </div>
