@@ -3,11 +3,13 @@ import { useState } from "react";
 import { Form } from "./addClientsForm/form";
 import { ClientsTable } from "./ClientsTable/Table";
 import { usePatientsData } from "./hooks/usePatientsData";
+import { clientsType } from "@/shared/constants/types/clientsType";
 
 export const addButton = "bg-accent text-accent-foreground rounded-md hover:bg-accent/90 cursor-pointer";
 
 const ClientsPage = () => {
     const [formTrigger, setformTrigger] = useState<boolean>(false);
+    const [editData, setEditData] = useState<clientsType | null>(null);
     const [pageLimit, setPageLimit] = useState<number>(10);
     const {
         patientsData,
@@ -19,11 +21,19 @@ const ClientsPage = () => {
     } = usePatientsData(1, pageLimit);
 
     const openForm = () => {
+        setEditData(null);
         setformTrigger(true);
     };
 
+    const editForm = (data: clientsType) => {
+        if (!data) return;
+        setEditData(data);
+        setformTrigger(true);
+    }
+
     const closeForm = () => {
         setformTrigger(false);
+        setEditData(null);
     };
 
     return (
@@ -38,10 +48,13 @@ const ClientsPage = () => {
                 setPageLimit={setPageLimit}
                 refetch={refetch}
                 openForm={openForm}
+                editForm={editForm}
             />
             <Form
+                key={editData?.id ?? editData?.phone ?? "new-patient"}
                 trigger={formTrigger}
                 onTriggerChange={setformTrigger}
+                onEdit={editData}
                 refetch={() => refetch(currentPage, pageLimit)}
                 onClose={closeForm}
             />

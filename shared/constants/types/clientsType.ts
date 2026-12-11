@@ -1,4 +1,5 @@
 export type clientsType = {
+    id?: number | string,
     name: string,
     email: string,
     phone: string,

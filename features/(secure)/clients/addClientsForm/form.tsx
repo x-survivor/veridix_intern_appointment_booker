@@ -11,12 +11,13 @@ import { Sex } from "./formComponents/sex";
 import { Address } from "./formComponents/address";
 import { addClient } from "../services/addClient";
 import { Toaster } from "@/shared/components/ui/sonner";
+import { format, isValid, parse } from "date-fns"
 
 type clientsForm = {
     trigger: boolean,
     onTriggerChange: (trigger: boolean) => void,
     refetch: () => void,
-    onEdit?: clientsType,
+    onEdit?: clientsType | null,
     onClose: () => void
 }
 const initialValues = {
@@ -32,15 +33,21 @@ const initialValues = {
 }
 
 const Form = ({ trigger, onTriggerChange, refetch, onEdit, onClose }: clientsForm) => {
+    const toFormDate = (value: string | Date) => {
+        const parsedDate = parse(String(value), "MMMM do, yyyy", new Date());
+        if (isValid(parsedDate)) return format(parsedDate, "yyyy-MM-dd");
+
+        const fallbackDate = value instanceof Date ? value : new Date(value);
+        return isValid(fallbackDate) ? format(fallbackDate, "yyyy-MM-dd") : "";
+    };
     const isFormEdit = (onEdit?: clientsType) => {
         if (!onEdit) return initialValues;
-
         return {
             name: onEdit.name,
-            email: onEdit.email,
+            email: onEdit.email ?? "",
             phone: onEdit.phone,
             sex: onEdit.sex,
-            dob: onEdit.dob,
+            dob: toFormDate(onEdit.dob),
             country: onEdit.country,
             state: onEdit.state,
             city: onEdit.city,
@@ -63,11 +70,11 @@ const Form = ({ trigger, onTriggerChange, refetch, onEdit, onClose }: clientsFor
                     {} as Record<string, unknown>
                 );;
                 console.log(updatedFields);
-                reset();
+                reset(initialValues);
             }
             else {
                 await addClient(data);
-                reset();
+                reset(initialValues);
             }
             await refetch();
             onClose();
@@ -77,9 +84,11 @@ const Form = ({ trigger, onTriggerChange, refetch, onEdit, onClose }: clientsFor
 
         }
     }
-    const handleFormClose = () => {
+    const handleFormClose = (open: boolean) => {
+        if (open) return;
         onTriggerChange(false);
-        reset();
+        reset(initialValues);
+        onClose();
     }
     return (
         <FormProvider {...methods}>

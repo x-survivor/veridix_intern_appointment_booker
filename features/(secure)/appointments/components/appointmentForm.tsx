@@ -42,7 +42,6 @@ const ApplicationForm = ({ dialogTrigger, setDialogTrigger, refetch, appointment
         onClose();
     }
     const submission = async (data: appointmentFormType) => onSubmit({ data, setDialogTrigger, originalValues, refetch, appointmentToEdit, onClose });
-
     return (
         <FormProvider {...methods}>
             <Dialog open={dialogTrigger} onOpenChange={handleDialogChange}>

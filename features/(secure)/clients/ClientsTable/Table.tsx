@@ -17,6 +17,7 @@ type TableType = {
     pageLimit: number;
     setPageLimit: Dispatch<SetStateAction<number>>;
     refetch: (page?: number, limit?: number) => Promise<void>;
+    editForm: (data: clientsType) => void;
     openForm: () => void;
 };
 
@@ -28,6 +29,7 @@ const ClientsTable = ({
     currentPage,
     pageLimit,
     setPageLimit,
+    editForm,
     refetch,
     openForm,
 }: TableType) => {
@@ -56,7 +58,12 @@ const ClientsTable = ({
             <div className="flex min-h-0 flex-1 flex-col overflow-hidden **:data-[slot=table-container]:min-h-0 **:data-[slot=table-container]:flex-1 **:data-[slot=table-container]:overflow-auto **:data-[slot=table-container]:scrollbar-thin **:data-[slot=table-container]:scrollbar-track-sidebar **:data-[slot=table-container]:scrollbar-thumb-foreground">
                 <Table className="w-full rounded-none border-0">
                     <ClientsTableHeader />
-                    <TableLIst data={data} isLoading={isLoading} isError={isError} />
+                    <TableLIst
+                        data={data}
+                        isLoading={isLoading}
+                        isError={isError}
+                        editForm={editForm}
+                    />
                 </Table>
             </div>
 
