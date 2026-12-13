@@ -12,7 +12,8 @@ const addClient = async (data: clientsType) => {
     toast.success(response.data.message);
   } catch (error) {
     if (axios.isAxiosError(error)) {
-      console.log({ status: error.response?.status });
+      console.log({status: error.response?.status});
+      toast.error(error.response?.data?.message);
       throw error;
     }
   }

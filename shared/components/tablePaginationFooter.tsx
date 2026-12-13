@@ -39,7 +39,7 @@ const TablePaginationFooter = ({
   itemLabel = "items",
 }: TablePaginationFooterProps) => {
   const totalPages = total > 0 ? Math.ceil(total / pageLimit) : 0;
-  const hasMultiplePages = totalPages > 1;
+  const hasMultiplePages = total >= 10;
 
   const visiblePages = 5;
   const startPage =

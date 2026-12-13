@@ -3,6 +3,8 @@ import { getAuthenticatedUser, unauthorizedResponse } from "@/shared/lib/jwt";
 import { clientsSchema } from "@/shared/schemas/clientsSchema";
 import db from "@/shared/lib/database/db";
 import { ResultSetHeader, RowDataPacket } from "mysql2";
+import { duplicationCheckForPatients } from "@/shared/utils/duplicationCheckUtility";
+import { createPatientHash } from "@/shared/utils/hashData";
 
 export async function GET(request: NextRequest) {
   if (!getAuthenticatedUser(request)) return unauthorizedResponse();
@@ -67,10 +69,10 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   if (!getAuthenticatedUser(request)) return unauthorizedResponse();
+  const validation = clientsSchema.safeParse(await request.json());
   const connection = await db.getConnection();
   try {
-    const created_at = new Date().toString();
-    const validation = clientsSchema.safeParse(await request.json());
+    const created_at = new Date();
     if (!validation.success) {
       return NextResponse.json(
         { success: false, message: validation.error.issues[0].message },
@@ -89,9 +91,18 @@ export async function POST(request: NextRequest) {
       city,
       street_address,
     } = validation.data;
+    const duplicationCheck = await duplicationCheckForPatients(validation.data, connection);
+
+    if (duplicationCheck) {
+      return NextResponse.json(
+        { success: false, message: "This patient already exist" },
+        { status: 409 },
+      );
+    }
+    const hashData = createPatientHash(validation.data);
     const dateOfBirth = new Date(dob);
     const [result] = await connection.execute<ResultSetHeader>(
-      "INSERT INTO patients (name, email, phone, sex, dob, country, state, city, street_address, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      "INSERT INTO patients (name, email, phone, sex, dob, country, state, city, street_address, created_at, patient_hash) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
       [
         name,
         email,
@@ -103,14 +114,14 @@ export async function POST(request: NextRequest) {
         city,
         street_address,
         created_at,
+        hashData,
       ].map((value) => value ?? null),
     );
     if (result.affectedRows === 0) {
-      return NextResponse.json({
-        success: false,
-        message: "Failed to create Patient",
-        status: 500,
-      });
+      return NextResponse.json(
+        { success: false, message: "Failed to create Patient" },
+        { status: 500 },
+      );
     }
     return NextResponse.json(
       { success: true, message: "Patient Added" },

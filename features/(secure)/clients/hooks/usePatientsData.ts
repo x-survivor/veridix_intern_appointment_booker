@@ -5,7 +5,7 @@ import { getClients } from "../services/getClients";
 
 export const usePatientsData = (pageNumber: number = 1, pageLimit: number = 10) => {
   const [patientsData, setPatientsData] = useState<clientsType[]>([]);
-  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
   const [isError, setError] = useState<string | undefined | null>(null);
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [totalData, setTotalData] = useState<number>(0);

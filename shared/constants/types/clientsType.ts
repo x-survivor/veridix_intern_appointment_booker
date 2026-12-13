@@ -1,9 +1,9 @@
 export type clientsType = {
     id?: number | string,
     name: string,
-    email: string,
+    email?: string | undefined,
     phone: string,
-    sex: string,
+    sex: "male" | "female" | "other" | "prefer-not-to-say",
     dob: string,
     country: string,
     state: string,
