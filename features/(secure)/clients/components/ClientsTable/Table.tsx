@@ -6,7 +6,7 @@ import { Button } from "@/shared/components/ui/button";
 import { TableLIst } from "./TableList";
 import { ClientsTableHeader } from "./TableHeader";
 import { TablePaginationFooter } from "./TablePaginationFooter";
-import { addButton } from "../clientsPage";
+import { addButton } from "../../clientsPage";
 
 type TableType = {
     data: clientsType[];

@@ -39,8 +39,8 @@ const TableLIst = ({ data, isLoading, isError, editForm }: TableListType) => {
                             : format(parsedDate, "dd-MM-yyyy");
 
                         return (
-                            <TableRow onClick={() => editForm(value)} className="h-14 border-b border-border/60" key={`${value.email || value.phone}-${index}`}>
-                                <TableCell className="px-4 font-medium">{value.name}</TableCell>
+                            <TableRow className="h-14 border-b border-border/60" key={`${value.email || value.phone}-${index}`}>
+                                <TableCell onClick={() => editForm(value)} className="px-4 font-medium cursor-pointer hover:text-accent">{value.name}</TableCell>
                                 <TableCell className="px-4 text-muted-foreground">{value.email || "—"}</TableCell>
                                 <TableCell className="px-4 text-center">{formattedDate}</TableCell>
                                 <TableCell className="px-4 text-center capitalize">{value.sex}</TableCell>

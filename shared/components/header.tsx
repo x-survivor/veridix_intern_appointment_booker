@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useTheme } from "next-themes";
 import { usePathname, useRouter } from "next/navigation";
 import { Button } from "./ui/button"
-import { PanelLeftOpen, PanelLeftClose, Users, Moon, Sun, LogOut } from 'lucide-react';
+import { PanelLeftOpen, PanelLeftClose, Users, BriefcaseMedical, Moon, Sun, LogOut } from 'lucide-react';
 import { House, ClipboardList } from "lucide-react";
 import { cn } from "../lib/utils"
 import { logout } from "../lib/logout";
@@ -80,6 +80,16 @@ const Header = () => {
                             isExtended && "flex opacity-100 transition-all transition-discrete duration-700 starting:opacity-0 delay-50",
                         )}>
                             Clients
+                        </span>
+                    </Button>
+                    <Button variant="ghost" className={cn("w-full hover:cursor-pointer hover:bg-transparent flex justify-start gap-3 px-4",
+                        activePage === "practitioner" && activeTab
+                    )} onClick={() => handleNavigation("/practitioner")}>
+                        <BriefcaseMedical />
+                        <span className={cn("hidden",
+                            isExtended && "flex opacity-100 transition-all transition-discrete duration-700 starting:opacity-0 delay-50",
+                        )}>
+                            Practitioners
                         </span>
                     </Button>
                     <Button

@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
-import { Form } from "./addClientsForm/form";
-import { ClientsTable } from "./ClientsTable/Table";
+import { Form } from "./components/addClientsForm/form";
+import { ClientsTable } from "./components/ClientsTable/Table";
 import { usePatientsData } from "./hooks/usePatientsData";
 import { clientsType } from "@/shared/constants/types/clientsType";
 

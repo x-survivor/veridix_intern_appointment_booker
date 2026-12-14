@@ -2,14 +2,14 @@ import { FormProvider, useForm } from "react-hook-form";
 import type { clientsType } from "@/shared/constants/types/clientsType";
 import { Dialog, DialogTitle, DialogContent, DialogHeader } from "@/shared/components/ui/dialog";
 import { Button } from "@/shared/components/ui/button";
-import { addButton } from "../clientsPage";
+import { addButton } from "../../clientsPage";
 import { Name } from "./formComponents/name";
 import { Email } from "./formComponents/email";
 import { Dob } from "./formComponents/dob";
 import { Phone } from "./formComponents/phone";
 import { Sex } from "./formComponents/sex";
 import { Address } from "./formComponents/address";
-import { addClient } from "../services/addClient";
+import { addClient } from "../../services/addClient";
 import { Toaster } from "@/shared/components/ui/sonner";
 import { toast } from "sonner";
 import axios from "axios";
@@ -27,7 +27,7 @@ const initialValues = {
     name: "",
     email: "",
     phone: "",
-    sex: "",
+    sex: "male" as const,
     dob: "",
     country: "",
     state: "",
