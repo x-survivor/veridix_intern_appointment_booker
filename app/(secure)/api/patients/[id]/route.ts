@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
-import { ResultSetHeader } from "mysql2";
+import { ResultSetHeader, RowDataPacket } from "mysql2";
 import type { z } from "zod";
 import db from "@/shared/lib/database/db";
 import { getAuthenticatedUser, unauthorizedResponse } from "@/shared/lib/jwt";
 import { clientsSchema } from "@/shared/schemas/clientsSchema";
+import { createPatientHash } from "@/shared/utils/hashData";
 
 const patientUpdateSchema = clientsSchema.partial().strict();
 
@@ -29,41 +30,80 @@ export async function PATCH(
 
   const { id } = await params;
 
+  let body: unknown;
   try {
-    const validation = patientUpdateSchema.safeParse(await request.json());
-    if (!validation.success) {
+    body = await request.json();
+  } catch {
+    return NextResponse.json(
+      { success: false, message: "Malformed JSON in request body" },
+      { status: 400 },
+    );
+  }
+
+  const validation = patientUpdateSchema.safeParse(body);
+  if (!validation.success) {
+    return NextResponse.json(
+      {
+        success: false,
+        message: "Validation failed",
+        errors: validation.error.issues,
+      },
+      { status: 400 },
+    );
+  }
+
+  const updates = Object.entries(validation.data).filter(
+    ([, value]) => value !== undefined,
+  ) as [keyof PatientUpdate, unknown][];
+
+  if (updates.length === 0) {
+    return NextResponse.json(
+      { success: false, message: "At least one field is required" },
+      { status: 400 },
+    );
+  }
+
+  const connection = await db.getConnection();
+  try {
+    const [existingRows] = await connection.execute<RowDataPacket[]>(
+      "SELECT name, email, phone, sex, dob, country, state, city FROM patients WHERE id = ?",
+      [id],
+    );
+
+    if (existingRows.length === 0) {
       return NextResponse.json(
-        {
-          success: false,
-          message: "Validation failed",
-          errors: validation.error.issues,
-        },
-        { status: 400 },
+        { success: false, message: "Patient not found" },
+        { status: 404 },
       );
     }
 
-    const updates = Object.entries(validation.data).filter(
-      ([, value]) => value !== undefined,
-    );
+    const current = existingRows[0];
+    const nextHash = createPatientHash({
+      name: validation.data.name ?? String(current.name),
+      email:
+        validation.data.email !== undefined
+          ? validation.data.email
+          : (current.email as string | null),
+      phone: validation.data.phone ?? String(current.phone),
+      sex: validation.data.sex ?? current.sex,
+      dob: validation.data.dob ?? (current.dob as string | Date),
+      country: validation.data.country ?? String(current.country),
+      state: validation.data.state ?? String(current.state),
+      city: validation.data.city ?? String(current.city),
+    });
 
-    if (updates.length === 0) {
-      return NextResponse.json(
-        { success: false, message: "At least one field is required" },
-        { status: 400 },
-      );
-    }
-
-    const assignments = updates.map(
-      ([field]) => `${updateColumns[field as keyof PatientUpdate]} = ?`,
-    );
-    const values = updates.map(([field, value]) => {
+    const assignments = updates.map(([field]) => `${updateColumns[field]} = ?`);
+    const values: (string | Date | null)[] = updates.map(([field, value]) => {
       if (field === "dob" && typeof value === "string") {
         return new Date(value);
       }
-      return value ?? null;
+      return typeof value === "string" ? value : null;
     });
 
-    const [result] = await db.execute<ResultSetHeader>(
+    assignments.push("patient_hash = ?");
+    values.push(nextHash);
+
+    const [result] = await connection.execute<ResultSetHeader>(
       `UPDATE patients SET ${assignments.join(", ")} WHERE id = ?`,
       [...values, id],
     );
@@ -80,10 +120,18 @@ export async function PATCH(
       { status: 200 },
     );
   } catch (error) {
-    if (error instanceof SyntaxError) {
+    if (
+      typeof error === "object" &&
+      error !== null &&
+      "code" in error &&
+      error.code === "ER_DUP_ENTRY"
+    ) {
       return NextResponse.json(
-        { success: false, message: "Malformed JSON in request body" },
-        { status: 400 },
+        {
+          success: false,
+          message: "A patient with these details already exists",
+        },
+        { status: 409 },
       );
     }
 
@@ -91,5 +139,7 @@ export async function PATCH(
       error instanceof Error ? error.message : "Failed to update patient";
     console.error("PATCH Patient Error:", error);
     return NextResponse.json({ success: false, message }, { status: 500 });
+  } finally {
+    connection.release();
   }
 }
