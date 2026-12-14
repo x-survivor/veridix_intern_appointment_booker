@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { getPractitionerData } from "../services/getPractitioner";
 import { practitionerType } from "@/shared/constants/types/practitionerType";
 import axios from "axios";
+import { debounce } from "@/shared/utils/debounce";
 
 export const usePractitionrData = (
   pageNumber: number = 1,
@@ -16,12 +17,13 @@ export const usePractitionrData = (
   const [totalData, setTotalData] = useState<number>(0);
 
   const refetch = useCallback(
-    async (page: number = pageNumber, limit: number = pageLimit) => {
+    async (page: number = pageNumber, limit: number = pageLimit, query: string = "") => {
+      const q = await debounce(query);
       setIsLoading(true);
       setError(null);
 
       try {
-        const data = await getPractitionerData({ page, limit });
+        const data = await getPractitionerData({ page, limit, q });
         const {
           success,
           rows = [],
@@ -40,7 +42,7 @@ export const usePractitionrData = (
           setPractitionerData([]);
           setTotalData(Number(total));
           setCurrentPage(pagination?.page ?? page);
-          setError("No Patient Found");
+          setError("No Practitioner Found");
           return;
         }
         setPractitionerData(rows);

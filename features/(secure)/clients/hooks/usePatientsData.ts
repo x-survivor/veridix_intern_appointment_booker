@@ -2,6 +2,7 @@ import { clientsType } from "@/shared/constants/types/clientsType";
 import axios from "axios";
 import { useState, useEffect, useCallback } from "react";
 import { getClients } from "../services/getClients";
+import { debounce } from "@/shared/utils/debounce";
 
 export const usePatientsData = (pageNumber: number = 1, pageLimit: number = 10) => {
   const [patientsData, setPatientsData] = useState<clientsType[]>([]);
@@ -11,12 +12,13 @@ export const usePatientsData = (pageNumber: number = 1, pageLimit: number = 10) 
   const [totalData, setTotalData] = useState<number>(0);
 
   const refetch = useCallback(
-    async (page: number = pageNumber, limit: number = pageLimit) => {
+    async (page: number = pageNumber, limit: number = pageLimit, query: string = "") => {
+      const q = await debounce(query);
       setIsLoading(true);
       setError(null);
 
       try {
-        const data = await getClients({ page, limit });
+        const data = await getClients({ page, limit, q });
         const { success, rows = [], message, total = 0, pagination } = data ?? {};
         if (!success) {
           setPatientsData([]);

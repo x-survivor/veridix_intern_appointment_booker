@@ -193,3 +193,9 @@ table .table {
 table tr {
   padding: 0.3%;
 }
+
+.search {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}

@@ -1,5 +1,5 @@
 import type { Dispatch, SetStateAction } from "react";
-import { Plus, RefreshCw } from "lucide-react";
+import { Plus, RefreshCw, Search } from "lucide-react";
 import { clientsType } from "@/shared/constants/types/clientsType";
 import { Table } from "@/shared/components/ui/table";
 import { Button } from "@/shared/components/ui/button";
@@ -7,6 +7,7 @@ import { TableLIst } from "./TableList";
 import { ClientsTableHeader } from "./TableHeader";
 import { TablePaginationFooter } from "./TablePaginationFooter";
 import { addButton } from "../../clientsPage";
+import { Input } from "@/shared/components/ui/input";
 
 type TableType = {
     data: clientsType[];
@@ -16,7 +17,7 @@ type TableType = {
     currentPage: number;
     pageLimit: number;
     setPageLimit: Dispatch<SetStateAction<number>>;
-    refetch: (page?: number, limit?: number) => Promise<void>;
+    refetch: (page?: number, limit?: number, query?: string) => Promise<void>;
     editForm: (data: clientsType) => void;
     openForm: () => void;
 };
@@ -50,9 +51,23 @@ const ClientsTable = ({
                         <RefreshCw />
                     </Button>
                 </div>
-                <Button className={`w-auto ${addButton}`} onClick={openForm}>
-                    <Plus /> Add Patient
-                </Button>
+                <div className="flex flex-1 justify-end items-center gap-3 whitespace-nowrap">
+                    <div className="search w-1/3 gap-3 border border-foreground/30 px-3 rounded-md">
+                        <Search className="w-4" />
+                        <Input
+                            onChange={(e) => void refetch(currentPage, pageLimit, e.target.value)}
+                            className="border-0 outline-0 placeholder:text-foreground/50"
+                            type="text"
+                            placeholder="Search by Patient Name or City"
+                        />
+                    </div>
+                    <Button
+                        className={`w-auto ${addButton}`}
+                        onClick={openForm}
+                    >
+                        <Plus /> Add Patient
+                    </Button>
+                </div>
             </div>
 
             <div className="flex min-h-0 flex-1 flex-col overflow-hidden **:data-[slot=table-container]:min-h-0 **:data-[slot=table-container]:flex-1 **:data-[slot=table-container]:overflow-auto **:data-[slot=table-container]:scrollbar-thin **:data-[slot=table-container]:scrollbar-track-sidebar **:data-[slot=table-container]:scrollbar-thumb-foreground">

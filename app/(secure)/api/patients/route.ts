@@ -19,10 +19,12 @@ export async function GET(request: NextRequest) {
       Number(request.nextUrl.searchParams.get("limit") ?? 10),
     );
     const offset = (page - 1) * limit;
-
+    const q = request.nextUrl.searchParams.get("q") ?? "";
+    const whereClause = (q) && `WHERE name LIKE ? OR city LIKE ?`;
+     const filterValues = q ? [`%${q}%`, `%${q}%`] : [];
     const [rows] = await connection.execute<RowDataPacket[]>(
-      "SELECT * FROM patients ORDER BY id DESC LIMIT ? OFFSET ?",
-      [limit, offset],
+      `SELECT * FROM patients ${whereClause} ORDER BY id DESC LIMIT ? OFFSET ?`,
+      [...filterValues, limit, offset],
     );
 
     if (rows.length <= 0) {
@@ -38,8 +40,8 @@ export async function GET(request: NextRequest) {
     }
 
     const [count] = await db.execute<RowDataPacket[]>(
-      `SELECT COUNT(*) AS total FROM patients`,
-      [],
+      `SELECT COUNT(*) AS total FROM patients ${whereClause}`,
+      [...filterValues],
     );
 
     const { total } = count[0];
@@ -91,7 +93,10 @@ export async function POST(request: NextRequest) {
       city,
       street_address,
     } = validation.data;
-    const duplicationCheck = await duplicationCheckForPatients(validation.data, connection);
+    const duplicationCheck = await duplicationCheckForPatients(
+      validation.data,
+      connection,
+    );
 
     if (duplicationCheck) {
       return NextResponse.json(
