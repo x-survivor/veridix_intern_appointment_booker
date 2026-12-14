@@ -143,3 +143,56 @@ export async function PATCH(
     connection.release();
   }
 }
+
+export async function GET(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> },
+) {
+  if (!getAuthenticatedUser(request)) return unauthorizedResponse();
+  const connection = await db.getConnection();
+
+  try {
+    const { id } = await params;
+    const [rows] = await connection.execute<RowDataPacket[]>(
+      "SELECT * FROM patients WHERE id = ?",
+      [id],
+    );
+    if (rows.length === 0) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "No Patient Found",
+        },
+        {
+          status: 404,
+        },
+      );
+    }
+    return NextResponse.json(
+      {
+        success: true,
+        message: "",
+        data: rows[0],
+        rows,
+      },
+      {
+        status: 200,
+      },
+    );
+  } catch (error) {
+    const message =
+      error instanceof Error ? error.message : "Something went wrong";
+    console.error("GET Patient Error:", error);
+    return NextResponse.json(
+      {
+        success: false,
+        message,
+      },
+      {
+        status: 500,
+      },
+    );
+  } finally {
+    connection.release();
+  }
+}
