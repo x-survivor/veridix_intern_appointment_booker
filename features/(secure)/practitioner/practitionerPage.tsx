@@ -9,6 +9,8 @@ const PractitionerPage = () => {
     const [formTrigger, setFormTrigger] = useState<boolean>(false);
     const [editData, setEditData] = useState<practitionerType | null>(null);
     const [pageLimit, setPageLimit] = useState<number>(10);
+    const [query, setQuery] = useState<string>("");
+    console.log(query)
     const {
         practitionerData,
         isLoading,
@@ -16,7 +18,7 @@ const PractitionerPage = () => {
         currentPage,
         totalData,
         refetch,
-    } = usePractitionrData(1, pageLimit);
+    } = usePractitionrData(1, pageLimit, query);
 
     const openForm = () => {
         setFormTrigger(true);
@@ -42,6 +44,8 @@ const PractitionerPage = () => {
                 total={totalData}
                 currentPage={currentPage}
                 pageLimit={pageLimit}
+                query={query}
+                setQuery={setQuery}
                 setPageLimit={setPageLimit}
                 refetch={refetch}
                 editForm={editForm}
