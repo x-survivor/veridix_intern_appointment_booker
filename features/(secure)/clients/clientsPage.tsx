@@ -11,6 +11,7 @@ const ClientsPage = () => {
     const [formTrigger, setformTrigger] = useState<boolean>(false);
     const [editData, setEditData] = useState<clientsType | null>(null);
     const [pageLimit, setPageLimit] = useState<number>(10);
+    const [query, setQuery] = useState<string>("");
     const {
         patientsData,
         isLoading,
@@ -18,7 +19,7 @@ const ClientsPage = () => {
         currentPage,
         totalData,
         refetch,
-    } = usePatientsData(1, pageLimit);
+    } = usePatientsData(1, pageLimit, query);
 
     const openForm = () => {
         setEditData(null);
@@ -46,6 +47,8 @@ const ClientsPage = () => {
                 currentPage={currentPage}
                 pageLimit={pageLimit}
                 setPageLimit={setPageLimit}
+                query={query}
+                setQuery={setQuery}
                 refetch={refetch}
                 openForm={openForm}
                 editForm={editForm}

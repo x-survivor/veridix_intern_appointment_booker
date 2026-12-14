@@ -1,5 +1,5 @@
-import type { Dispatch, SetStateAction } from "react";
-import { Plus, RefreshCw, Search } from "lucide-react";
+import { useState, type Dispatch, type SetStateAction } from "react";
+import { Plus, RefreshCw, Search, X } from "lucide-react";
 import { clientsType } from "@/shared/constants/types/clientsType";
 import { Table } from "@/shared/components/ui/table";
 import { Button } from "@/shared/components/ui/button";
@@ -17,6 +17,8 @@ type TableType = {
     currentPage: number;
     pageLimit: number;
     setPageLimit: Dispatch<SetStateAction<number>>;
+    query: string;
+    setQuery: Dispatch<SetStateAction<string>>;
     refetch: (page?: number, limit?: number, query?: string) => Promise<void>;
     editForm: (data: clientsType) => void;
     openForm: () => void;
@@ -30,10 +32,23 @@ const ClientsTable = ({
     currentPage,
     pageLimit,
     setPageLimit,
+    query,
+    setQuery,
     editForm,
     refetch,
     openForm,
 }: TableType) => {
+    const [searchValue, setSearchValue] = useState<string>("");
+    const handleSearch = (query: string) => {
+        setQuery(query);
+        setSearchValue(query);
+        void refetch(currentPage, pageLimit, query);
+    }
+    const clearSearch = () => {
+        setQuery("");
+        void refetch(currentPage, pageLimit, "");
+        setSearchValue("");
+    }
     return (
         <section className="flex min-h-0 w-full flex-1 mt-3 flex-col overflow-hidden rounded-xl border border-border bg-sidebar shadow-sm">
             <div className="flex shrink-0 items-center justify-between gap-4 border-b border-border px-6 py-4">
@@ -42,7 +57,7 @@ const ClientsTable = ({
                         Patients Table
                     </h1>
                     <Button
-                        onClick={() => void refetch(currentPage, pageLimit)}
+                        onClick={() => void refetch(currentPage, pageLimit, query)}
                         variant="ghost"
                         size="icon-sm"
                         aria-label="Refresh patients"
@@ -55,11 +70,13 @@ const ClientsTable = ({
                     <div className="search w-1/3 gap-3 border border-foreground/30 px-3 rounded-md">
                         <Search className="w-4" />
                         <Input
-                            onChange={(e) => void refetch(currentPage, pageLimit, e.target.value)}
+                            value={searchValue}
+                            onChange={(e) => handleSearch(e.target.value)}
                             className="border-0 outline-0 placeholder:text-foreground/50"
                             type="text"
                             placeholder="Search by Patient Name or City"
                         />
+                        {searchValue && <Button variant={"ghost"} className={"w-2 p-0 hover:bg-sidebar hover:text-destructive cursor-pointer"} onClick={clearSearch}><X /></Button>}
                     </div>
                     <Button
                         className={`w-auto ${addButton}`}

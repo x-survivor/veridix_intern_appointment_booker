@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback } from "react";
 import { getClients } from "../services/getClients";
 import { debounce } from "@/shared/utils/debounce";
 
-export const usePatientsData = (pageNumber: number = 1, pageLimit: number = 10) => {
+export const usePatientsData = (pageNumber: number = 1, pageLimit: number = 10, queryData: string = "") => {
   const [patientsData, setPatientsData] = useState<clientsType[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [isError, setError] = useState<string | undefined | null>(null);
@@ -12,7 +12,7 @@ export const usePatientsData = (pageNumber: number = 1, pageLimit: number = 10) 
   const [totalData, setTotalData] = useState<number>(0);
 
   const refetch = useCallback(
-    async (page: number = pageNumber, limit: number = pageLimit, query: string = "") => {
+    async (page: number = pageNumber, limit: number = pageLimit, query: string = queryData) => {
       const q = await debounce(query);
       setIsLoading(true);
       setError(null);
@@ -52,7 +52,7 @@ export const usePatientsData = (pageNumber: number = 1, pageLimit: number = 10) 
         setIsLoading(false);
       }
     },
-    [pageNumber, pageLimit],
+    [pageNumber, pageLimit, queryData],
   );
 
   useEffect(() => {

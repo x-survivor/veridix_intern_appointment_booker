@@ -10,7 +10,6 @@ const PractitionerPage = () => {
     const [editData, setEditData] = useState<practitionerType | null>(null);
     const [pageLimit, setPageLimit] = useState<number>(10);
     const [query, setQuery] = useState<string>("");
-    console.log(query)
     const {
         practitionerData,
         isLoading,
