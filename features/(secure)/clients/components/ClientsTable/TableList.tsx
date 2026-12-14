@@ -1,9 +1,12 @@
+import { useRouter } from "next/navigation";
 import { clientsType } from "@/shared/constants/types/clientsType";
 import { TableBody, TableRow, TableCell } from "@/shared/components/ui/table";
 import { LoadingSkeleton } from "@/shared/components/loadingSkeleton";
 import { ErrorSkeleton } from "@/shared/components/errorSkeleton";
 import { format } from "date-fns";
 import { Button } from "@/shared/components/ui/button";
+import { Popover, PopoverTrigger, PopoverContent } from "@/shared/components/ui/popover";
+import { Pencil, Trash } from "lucide-react";
 
 type TableListType = {
     data: clientsType[];
@@ -13,7 +16,7 @@ type TableListType = {
 };
 
 const TableLIst = ({ data, isLoading, isError, editForm }: TableListType) => {
-
+    const router = useRouter();
     return (
         <>
             <TableBody className="w-full">
@@ -40,13 +43,21 @@ const TableLIst = ({ data, isLoading, isError, editForm }: TableListType) => {
 
                         return (
                             <TableRow className="h-14 border-b border-border/60" key={`${value.email || value.phone}-${index}`}>
-                                <TableCell onClick={() => editForm(value)} className="px-4 font-medium cursor-pointer hover:text-accent">{value.name}</TableCell>
+                                <TableCell onClick={() => router.push(`/clients/${value.id}`)} className="px-4 font-medium cursor-pointer hover:text-accent">{value.name}</TableCell>
                                 <TableCell className="px-4 text-muted-foreground">{value.email || "—"}</TableCell>
                                 <TableCell className="px-4 text-center">{formattedDate}</TableCell>
                                 <TableCell className="px-4 text-center capitalize">{value.sex}</TableCell>
                                 <TableCell className="px-4 text-center">{value.city}</TableCell>
                                 <TableCell className="px-4 text-center">
-                                    <Button variant="ghost" size="sm" className="cursor-pointer">...</Button>
+                                    <Popover>
+                                        <PopoverTrigger render={
+                                            <Button variant="ghost" size="sm" className="cursor-pointer">...</Button>
+                                        } />
+                                        <PopoverContent align="end" className={`w-30 rounded-md gap-1 p-0`}>
+                                            <Button onClick={()=> editForm(value)} variant={`ghost`} className={`w-full hover:bg-background rounded-t-md justify-start`}><Pencil/> Edit</Button>
+                                            <Button variant={`ghost`} className={`w-full hover:bg-destructive hover:text-accent-foreground rounded-b-md justify-start`}><Trash />Delete</Button>
+                                        </PopoverContent>
+                                    </Popover>
                                 </TableCell>
                             </TableRow>
                         );
