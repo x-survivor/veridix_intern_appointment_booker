@@ -1,10 +1,37 @@
 import { NextRequest, NextResponse } from "next/server";
-import { RowDataPacket } from "mysql2";
+import { ResultSetHeader, RowDataPacket } from "mysql2";
 import { format, isValid } from "date-fns";
 import { z } from "zod";
 import db from "@/shared/lib/database/db";
 import { getAuthenticatedUser, unauthorizedResponse } from "@/shared/lib/jwt";
 import type { practitionerType } from "@/shared/constants/types/practitionerType";
+import {
+  practitionerSchema,
+  type PractitionerInput,
+} from "@/shared/schemas/practitionerSchema";
+import { createDataHash } from "@/shared/utils/hashData";
+
+const DOCTOR_ID_SYSTEM = "https://hospital.com/doctor-id";
+const PRACTITIONER_INSERT_LOCK = "practitioner:insert";
+
+const createPractitionerHash = (data: PractitionerInput) => {
+  const given = data.name[0]?.given[0] ?? "";
+  const family = data.name[0]?.family ?? "";
+  const phone =
+    data.telecom.find((item) => item.system === "phone")?.value ?? "";
+  const email =
+    data.telecom.find((item) => item.system === "email")?.value ?? "";
+
+  return createDataHash(
+    JSON.stringify({
+      name: `${given}${family}`.replace(/\s+/g, "").toLowerCase(),
+      phone: phone.replace(/\D/g, ""),
+      email: email.trim().toLowerCase(),
+      gender: data.gender,
+      birthDate: data.birthDate.replaceAll("-", ""),
+    }),
+  );
+};
 
 const querySchema = z
   .string()
@@ -121,14 +148,149 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  if (!getAuthenticatedUser(request)) return unauthorizedResponse();
+
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json(
+      { success: false, message: "Malformed JSON in request body" },
+      { status: 400 },
+    );
+  }
+
+  const validation = practitionerSchema.safeParse(body);
+  if (!validation.success) {
+    return NextResponse.json(
+      {
+        success: false,
+        message: validation.error.issues[0].message,
+        errors: validation.error.issues,
+      },
+      { status: 400 },
+    );
+  }
+
+  const data = validation.data;
+  const practitionerHash = createPractitionerHash(data);
   const connection = await db.getConnection();
+  let lockAcquired = false;
 
   try {
-    const data = await request.json();
-    return NextResponse.json({ data });
+    const [lockRows] = await connection.query<RowDataPacket[]>(
+      "SELECT GET_LOCK(?, 5) AS acquired",
+      [PRACTITIONER_INSERT_LOCK],
+    );
+    if (lockRows[0]?.acquired !== 1) {
+      return NextResponse.json(
+        { success: false, message: "Service is busy. Please try again." },
+        { status: 503 },
+      );
+    }
+    lockAcquired = true;
+
+    const [maxRows] = await connection.query<RowDataPacket[]>(
+      `SELECT
+        COALESCE(MAX(CASE WHEN id REGEXP '^PR[0-9]+$' THEN CAST(SUBSTRING(id, 3) AS UNSIGNED) END), 0) AS max_pr,
+        COALESCE(MAX(CASE WHEN doctor_id REGEXP '^DOC-[0-9]+$' THEN CAST(SUBSTRING(doctor_id, 5) AS UNSIGNED) END), 1000) AS max_doc
+       FROM practitioners`,
+    );
+
+    const nextPrNumber = Number(maxRows[0]?.max_pr ?? 0) + 1;
+    const nextDocNumber = Number(maxRows[0]?.max_doc ?? 1000) + 1;
+
+    const id = data.id ?? `PR${String(nextPrNumber).padStart(3, "0")}`;
+    const identifier = data.identifier ?? [
+      {
+        system: DOCTOR_ID_SYSTEM,
+        value: `DOC-${nextDocNumber}`,
+      },
+    ];
+
+    const [result] = await connection.execute<ResultSetHeader>(
+      `INSERT INTO practitioners
+        (id, resource_type, active, identifier, name, telecom, gender, birth_date, address, qualification, practitioner_hash)
+       VALUES (?, 'Practitioner', ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        id,
+        data.active ? 1 : 0,
+        JSON.stringify(identifier),
+        JSON.stringify(data.name),
+        JSON.stringify(data.telecom),
+        data.gender,
+        data.birthDate,
+        JSON.stringify(data.address),
+        JSON.stringify(data.qualification),
+        practitionerHash,
+      ],
+    );
+
+    if (result.affectedRows === 0) {
+      return NextResponse.json(
+        { success: false, message: "Failed to add practitioner" },
+        { status: 500 },
+      );
+    }
+
+    const createdPractitioner: practitionerType = {
+      resourceType: "Practitioner",
+      id,
+      active: data.active,
+      identifier,
+      name: data.name,
+      telecom: data.telecom,
+      gender: data.gender,
+      birthDate: data.birthDate,
+      address: data.address,
+      qualification: data.qualification,
+    };
+
+    return NextResponse.json(
+      {
+        success: true,
+        message: "Practitioner added successfully",
+        data: createdPractitioner,
+      },
+      { status: 201 },
+    );
   } catch (error) {
-    throw error;
+    if (
+      typeof error === "object" &&
+      error !== null &&
+      "code" in error &&
+      error.code === "ER_DUP_ENTRY"
+    ) {
+      const errorMessage =
+        "sqlMessage" in error && typeof error.sqlMessage === "string"
+          ? error.sqlMessage
+          : "";
+      const duplicateMessage = errorMessage.includes("unique_doctor_id")
+        ? "A practitioner with this Doctor ID already exists"
+        : errorMessage.includes("PRIMARY")
+          ? "A practitioner with this ID already exists"
+          : "This practitioner already exists";
+
+      return NextResponse.json(
+        { success: false, message: duplicateMessage },
+        { status: 409 },
+      );
+    }
+
+    const message =
+      error instanceof Error ? error.message : "Failed to add practitioner";
+    console.error("POST Practitioner Error:", error);
+    return NextResponse.json({ success: false, message }, { status: 500 });
   } finally {
+    if (lockAcquired) {
+      try {
+        await connection.query("SELECT RELEASE_LOCK(?)", [
+          PRACTITIONER_INSERT_LOCK,
+        ]);
+      } catch (error) {
+        console.error("Failed to release practitioner insert lock:", error);
+      }
+    }
     connection.release();
   }
 }
