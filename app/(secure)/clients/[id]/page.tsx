@@ -89,7 +89,7 @@ const PatientDetails = () => {
   const initials = patient?.name?.[0]?.toUpperCase() ?? "?";
 
   return (
-    <section className="flex min-h-0 w-full flex-1 flex-col gap-4 overflow-y-auto px-4 pb-24 lg:px-10 lg:pb-6">
+    <section className="flex min-h-0 w-full flex-1 flex-col gap-4 overflow-hidden px-4 pb-24 lg:px-10 lg:pb-6">
       <div className="flex shrink-0 items-center justify-between gap-4 pt-3">
         <Button
           variant="ghost"
@@ -122,8 +122,8 @@ const PatientDetails = () => {
           <ErrorSkeleton message={error} />
         </div>
       ) : patient ? (
-        <Card className="rounded-xl border border-border bg-sidebar shadow-sm">
-          <CardHeader className="border-b border-border">
+        <Card className="min-h-0 flex-1 rounded-xl border border-border bg-sidebar shadow-sm">
+          <CardHeader className="shrink-0 border-b border-border">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-center gap-4">
                 <span className="flex size-14 shrink-0 items-center justify-center rounded-full bg-primary text-2xl font-bold text-primary-foreground">
@@ -145,7 +145,7 @@ const PatientDetails = () => {
             </div>
           </CardHeader>
 
-          <CardContent className="grid grid-cols-1 gap-6 md:grid-cols-2">
+          <CardContent className="grid min-h-0 flex-1 grid-cols-1 gap-6 overflow-y-auto md:grid-cols-2">
             <div className="space-y-4 rounded-lg border border-border bg-background/50 p-4">
               <h2 className="text-sm font-bold tracking-wide text-muted-foreground uppercase">
                 Contact &amp; Personal Details

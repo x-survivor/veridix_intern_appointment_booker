@@ -79,6 +79,50 @@ const createPractitionerHash = (data: practitionerType) => {
   );
 };
 
+export async function GET(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> },
+) {
+  if (!getAuthenticatedUser(request)) return unauthorizedResponse();
+
+  const { id } = await params;
+  const connection = await db.getConnection();
+
+  try {
+    const [rows] = await connection.execute<RowDataPacket[]>(
+      `SELECT id, resource_type, active, identifier, name, telecom, gender, birth_date, address, qualification, created_at
+       FROM practitioners
+       WHERE id = ?`,
+      [id],
+    );
+
+    if (rows.length === 0) {
+      return NextResponse.json(
+        { success: false, message: "Practitioner not found" },
+        { status: 404 },
+      );
+    }
+
+    const practitioner = toPractitionerResource(rows[0]);
+    return NextResponse.json(
+      {
+        success: true,
+        message: "",
+        data: practitioner,
+        rows: [practitioner],
+      },
+      { status: 200 },
+    );
+  } catch (error) {
+    const message =
+      error instanceof Error ? error.message : "Failed to fetch practitioner";
+    console.error("GET Practitioner Error:", error);
+    return NextResponse.json({ success: false, message }, { status: 500 });
+  } finally {
+    connection.release();
+  }
+}
+
 export async function PATCH(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },

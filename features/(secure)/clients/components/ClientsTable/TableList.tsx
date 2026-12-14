@@ -54,8 +54,8 @@ const TableLIst = ({ data, isLoading, isError, editForm }: TableListType) => {
                                             <Button variant="ghost" size="sm" className="cursor-pointer">...</Button>
                                         } />
                                         <PopoverContent align="end" className={`w-30 rounded-md gap-1 p-0`}>
-                                            <Button onClick={()=> editForm(value)} variant={`ghost`} className={`w-full hover:bg-background rounded-t-md justify-start`}><Pencil/> Edit</Button>
-                                            <Button variant={`ghost`} className={`w-full hover:bg-destructive hover:text-accent-foreground rounded-b-md justify-start`}><Trash />Delete</Button>
+                                            <Button onClick={()=> editForm(value)} variant={`ghost`} className={`w-full hover:bg-background rounded-t-md justify-start cursor-pointer`}><Pencil/> Edit</Button>
+                                            <Button variant={`ghost`} className={`w-full hover:bg-destructive hover:text-accent-foreground rounded-b-md justify-start cursor-pointer`}><Trash />Delete</Button>
                                         </PopoverContent>
                                     </Popover>
                                 </TableCell>
