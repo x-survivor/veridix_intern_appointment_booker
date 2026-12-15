@@ -12,7 +12,7 @@ const Header = () => {
     const [isExtended, setIsExptended] = useState<boolean>();
     const pathname = usePathname();
     const activePage = pathname === "/" ? "/" : pathname.split("/")[1] ?? "";
-    const { setTheme } = useTheme();
+    const { theme, setTheme } = useTheme();
     const router = useRouter();
 
     const activeTab = "border-l-2 border-l-accent border-r-2 border-r-accent bg-background rounded-md"
@@ -92,17 +92,18 @@ const Header = () => {
                             Practitioners
                         </span>
                     </Button>
+                    <div className="mt-4 mb-5 h-px w-full bg-foreground/40"></div>
                     <Button
                         variant="ghost"
                         aria-label="Toggle dark and light theme"
                         title="Toggle dark and light theme"
-                        className={cn("w-full flex justify-start gap-3 hover:cursor-pointer hover:bg-transparent px-4", isExtended && "justify-start")}
+                        className={cn("w-full flex justify-start gap-3 hover:cursor-pointer hover:bg-transparent px-4 dark:bg-accent dark:hover:bg-accent/90 rounded-md mb-2", isExtended && "justify-start")}
                         onClick={() => setTheme(document.documentElement.classList.contains("dark") ? "light" : "dark")}
                     >
                         <Moon className="hidden dark:block" />
                         <Sun className="dark:hidden" />
                         <span className={cn("hidden", isExtended && "flex opacity-100 transition-all transition-discrete duration-700 starting:opacity-0 delay-50")}>
-                            Theme
+                            {theme === "light" ? "light Theme" : "dark Theme"}
                         </span>
                     </Button>
                     <Button
