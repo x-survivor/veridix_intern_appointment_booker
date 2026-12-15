@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { api } from "@/shared/lib/axiosInstance/api";
 import { appointmentFormType } from "@/shared/constants/types/appointmentFormType";
 import { appointment } from "@/shared/constants/types/appointmentType";
+import { initialValues } from "../constants/initialValues";
 
 const SubmitForm = async (data: appointmentFormType) => {
   const [hours, minutes] = data.start_time.split(":");
@@ -79,6 +80,7 @@ const onSubmit = async ({
   originalValues,
   refetch,
   appointmentToEdit,
+  reset,
   onClose,
 }: {
   data: appointmentFormType;
@@ -86,6 +88,7 @@ const onSubmit = async ({
   originalValues: appointmentFormType;
   refetch: () => Promise<void>;
   appointmentToEdit?: appointment | null;
+  reset: (data?: appointmentFormType) => void
   onClose: () => void;
 }) => {
   try {
@@ -105,6 +108,7 @@ const onSubmit = async ({
       toast.success("Appointment updated successfully.");
     } else {
       await SubmitForm(data);
+      reset(initialValues);
     }
 
     await refetch();
