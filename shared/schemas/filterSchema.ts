@@ -9,7 +9,11 @@ const isValidDate = (value: string) => {
 
 const filterSchema = z.object({
   doctor: z
-    .enum(["Dr. Ali", "Dr. Sara", "Dr. Usman"], "Not of Constant Doctor Names")
+    .string()
+    .trim()
+    .min(1, "Doctor name is required")
+    .max(100, "Doctor name cannot exceed 100 characters")
+    .regex(/^[a-zA-Z\s']+$/, "Doctor Name can only include Alphabet and Space")
     .optional(),
 
   date: z.string().refine(isValidDate, "Invalid date").optional(),
@@ -21,4 +25,4 @@ const filterSchema = z.object({
     .optional(),
 });
 
-export {filterSchema}
+export { filterSchema };

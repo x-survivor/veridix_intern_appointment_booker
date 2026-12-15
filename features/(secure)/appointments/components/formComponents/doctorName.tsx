@@ -1,20 +1,47 @@
-import { Controller, useFormContext } from "react-hook-form";
-import { appointmentFormType } from "@/shared/constants/types/appointmentFormType";
+"use client";
 
+import { useCallback, useState } from "react";
+import { Controller, useFormContext } from "react-hook-form";
+import type { appointmentFormType } from "@/shared/constants/types/appointmentFormType";
 import {
-    Select,
-    SelectTrigger,
-    SelectValue,
-    SelectContent,
-    SelectItem
-} from "@/shared/components/ui/select";
+    filterPractitioners,
+    loadPractitioners,
+    type PractitionerOption,
+} from "@/shared/services/loadPractitioners";
+import {
+    Combobox,
+    ComboboxContent,
+    ComboboxEmpty,
+    ComboboxInput,
+    ComboboxItem,
+    ComboboxList,
+} from "@/shared/components/ui/combobox";
 import { Label } from "@/shared/components/ui/label";
-import { doctors } from "@/shared/constants/datasets/doctors";
 import { cn } from "@/shared/lib/utils";
 
 const DoctorName = () => {
-
     const { control } = useFormContext<appointmentFormType>();
+    const [practitioners, setPractitioners] = useState<PractitionerOption[]>([]);
+    const [query, setQuery] = useState("");
+    const [loading, setLoading] = useState(false);
+    const [loadError, setLoadError] = useState<string>();
+
+    const fetchPractitioners = useCallback(async () => {
+        if (practitioners.length > 0 || loading) return;
+
+        setLoading(true);
+        setLoadError(undefined);
+        try {
+            const options = await loadPractitioners();
+            setPractitioners(options);
+        } catch {
+            setLoadError("Could not load practitioners.");
+        } finally {
+            setLoading(false);
+        }
+    }, [practitioners.length, loading]);
+
+    const filteredPractitioners = filterPractitioners(practitioners, query);
 
     return (
         <Controller
@@ -22,29 +49,59 @@ const DoctorName = () => {
             control={control}
             rules={{ required: { value: true, message: "Doctor Name is required" } }}
             render={({ field, fieldState }) => (
-                <div className="flex flex-col justify-center items-start gap-2">
-                    <Label>Doctor</Label>
-                    <Select
+                <div className="flex flex-col items-start justify-center gap-2">
+                    <Label htmlFor="appointment-doctor">Doctor</Label>
+                    <Combobox
+                        items={filteredPractitioners.map((option) => option.name)}
                         value={field.value || ""}
-                        onValueChange={field.onChange}
+                        onInputValueChange={setQuery}
+                        onValueChange={(value) => {
+                            const selected = practitioners.find(
+                                (option) => option.name === value,
+                            );
+                            const nextValue = selected?.name ?? "";
+                            setQuery(nextValue);
+                            field.onChange(nextValue);
+                        }}
                     >
-                        <SelectTrigger
+                        <ComboboxInput
+                            id="appointment-doctor"
+                            type="search"
+                            placeholder="Search practitioner"
+                            autoComplete="off"
+                            onFocus={() => {
+                                setQuery("");
+                                void fetchPractitioners();
+                            }}
                             onBlur={field.onBlur}
-                            className={cn("w-full border border-input p-2 rounded-md",
-                                fieldState.error && "border-destructive"
-                            )}>
-                            <SelectValue placeholder="Doctor Name" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            {
-                                doctors && doctors.map((value) => {
-                                    return (
-                                        <SelectItem key={value.name} value={value.name}>{value.name}</SelectItem>
-                                    )
-                                })
-                            }
-                        </SelectContent>
-                    </Select>
+                            aria-invalid={Boolean(fieldState.error)}
+                            className={cn(
+                                "w-full rounded-md border border-input px-2",
+                                fieldState.error && "border-destructive",
+                            )}
+                        />
+                        <ComboboxContent className={`rounded-b-md`}>
+                            <ComboboxList className={`w-full p-0 m-0`}>
+                                {filteredPractitioners.map((option) => (
+                                    <ComboboxItem className={`py-3`} key={option.id} value={option.name}>
+                                        <div className="flex w-full items-center justify-between gap-2">
+                                            <span>{option.name}</span>
+                                            {option.qualification && (
+                                                <span className="truncate text-xs text-muted-foreground">
+                                                    {option.qualification}
+                                                </span>
+                                            )}
+                                        </div>
+                                    </ComboboxItem>
+                                ))}
+                                <ComboboxEmpty>
+                                    {loading
+                                        ? "Loading…"
+                                        : (loadError ?? "No practitioners found.")}
+                                </ComboboxEmpty>
+                            </ComboboxList>
+                        </ComboboxContent>
+                    </Combobox>
                     {fieldState.error && (
                         <Label className="text-destructive">
                             {fieldState.error.message}
@@ -53,7 +110,7 @@ const DoctorName = () => {
                 </div>
             )}
         />
-    )
-}
+    );
+};
 
-export { DoctorName }
+export { DoctorName };

@@ -45,7 +45,7 @@ const ApplicationForm = ({ dialogTrigger, setDialogTrigger, refetch, appointment
     return (
         <FormProvider {...methods}>
             <Dialog open={dialogTrigger} onOpenChange={handleDialogChange}>
-                <DialogContent className="rounded-2xl absolute bg-background text-foreground">
+                <DialogContent className="rounded-md absolute bg-background text-foreground">
                     <DialogHeader>
                         <DialogTitle>{appointmentToEdit ? "Update Appointment" : "Appointment Form"}</DialogTitle>
                     </DialogHeader>

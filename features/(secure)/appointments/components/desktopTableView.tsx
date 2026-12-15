@@ -15,8 +15,8 @@ import { DatePicker } from "@/shared/components/datePicker";
 import { AppointmentCard } from "@/shared/components/appointmendCard";
 import { TablePaginationFooter } from "@/shared/components/tablePaginationFooter";
 import { FilterSelection } from "./filterSelection";
+import { DoctorFilterCombobox } from "./doctorFilterCombobox";
 
-import { doctors } from "@/shared/constants/datasets/doctors";
 import { status } from "@/shared/constants/datasets/status";
 import { InitalFilter } from "@/shared/constants/datasets/initialFilter";
 
@@ -80,7 +80,7 @@ const DesktopView = ({
             variant="ghost"
             size="sm"
             disabled={isFilterInitial}
-            className="cursor-pointer rounded-md border border-border bg-linear-to-t from-destructive/5 to-sidebar px-2.5 active:bg-sidebar"
+            className="cursor-pointer rounded-md border border-border active:bg-sidebar"
           >
             <RotateCw className="h-auto w-3.5" />
             Reset
@@ -88,11 +88,9 @@ const DesktopView = ({
         </div>
 
         <div className="flex min-w-0 flex-1 items-center justify-end gap-2">
-          <FilterSelection
+          <DoctorFilterCombobox
             filter={filter?.filterByDoctor}
             setFilter={setFilter}
-            data={doctors}
-            title="Doctor Name"
             className="min-w-0 flex-1 max-w-44"
           />
           <FilterSelection
