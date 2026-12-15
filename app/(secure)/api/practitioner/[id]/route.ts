@@ -93,7 +93,7 @@ export async function GET(
     const [rows] = await connection.execute<RowDataPacket[]>(
       `SELECT id, resource_type, active, identifier, name, telecom, gender, birth_date, address, qualification, created_at
        FROM practitioners
-       WHERE id = ?`,
+       WHERE id = ? AND deleted_at IS NULL`,
       [id],
     );
 
@@ -170,7 +170,7 @@ export async function PATCH(
     const [existingRows] = await connection.execute<RowDataPacket[]>(
       `SELECT id, resource_type, active, identifier, name, telecom, gender, birth_date, address, qualification
        FROM practitioners
-       WHERE id = ?`,
+       WHERE id = ? AND deleted_at IS NULL`,
       [id],
     );
 
