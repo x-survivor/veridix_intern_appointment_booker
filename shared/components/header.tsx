@@ -19,7 +19,7 @@ const Header = () => {
 
     useEffect(() => {
         const setExtended = () => {
-            if(localStorage.getItem("isExtended") === "true"){
+            if (localStorage.getItem("isExtended") === "true") {
                 setIsExptended(true);
             }
         }
@@ -44,7 +44,7 @@ const Header = () => {
                 )}>
                     <span
                         className="hover:cursor-pointer hover:bg-transparent"
-                        onClick={() => {setIsExptended(!isExtended); localStorage.setItem("isExtended", String(!isExtended))}}
+                        onClick={() => { setIsExptended(!isExtended); localStorage.setItem("isExtended", String(!isExtended)) }}
                     >
                         {
                             isExtended ? <PanelLeftClose className="w-5 h-auto" /> : <PanelLeftOpen className="w-5 h-auto" />
@@ -52,7 +52,7 @@ const Header = () => {
                     </span>
                 </div>
                 <div className="w-full grow flex flex-col py-2 justify-start items-start">
-                    <Button variant="ghost" className={cn("w-full hover:cursor-pointer hover:bg-transparent flex justify-start gap-3 px-4",
+                    <Button name="home" variant="ghost" className={cn("w-full hover:cursor-pointer hover:bg-transparent flex justify-start gap-3 px-4",
                         activePage === "/" && activeTab
                     )} onClick={() => handleNavigation("/")}>
                         <House />
@@ -62,7 +62,7 @@ const Header = () => {
                             Home
                         </span>
                     </Button>
-                    <Button variant="ghost" className={cn("w-full hover:cursor-pointer hover:bg-transparent flex justify-start gap-3 px-4",
+                    <Button name="appointments" variant="ghost" className={cn("w-full hover:cursor-pointer hover:bg-transparent flex justify-start gap-3 px-4",
                         activePage === "appointments" && activeTab
                     )} onClick={() => handleNavigation("/appointments")}>
                         <ClipboardList />
@@ -72,7 +72,7 @@ const Header = () => {
                             Appointments
                         </span>
                     </Button>
-                    <Button variant="ghost" className={cn("w-full hover:cursor-pointer hover:bg-transparent flex justify-start gap-3 px-4",
+                    <Button name="clients" variant="ghost" className={cn("w-full hover:cursor-pointer hover:bg-transparent flex justify-start gap-3 px-4",
                         activePage === "clients" && activeTab
                     )} onClick={() => handleNavigation("/clients")}>
                         <Users />
@@ -82,7 +82,7 @@ const Header = () => {
                             Clients
                         </span>
                     </Button>
-                    <Button variant="ghost" className={cn("w-full hover:cursor-pointer hover:bg-transparent flex justify-start gap-3 px-4",
+                    <Button name="practitioners" variant="ghost" className={cn("w-full hover:cursor-pointer hover:bg-transparent flex justify-start gap-3 px-4",
                         activePage === "practitioner" && activeTab
                     )} onClick={() => handleNavigation("/practitioner")}>
                         <BriefcaseMedical />
@@ -94,6 +94,7 @@ const Header = () => {
                     </Button>
                     <div className="mt-4 mb-5 h-px w-full bg-foreground/40"></div>
                     <Button
+                        name="theme"
                         variant="ghost"
                         aria-label="Toggle dark and light theme"
                         title="Toggle dark and light theme"
@@ -107,6 +108,7 @@ const Header = () => {
                         </span>
                     </Button>
                     <Button
+                        name="log-out"
                         variant="ghost"
                         aria-label="Log out"
                         title="Log out"

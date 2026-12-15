@@ -15,8 +15,8 @@ import {
 import { Pencil, Trash } from "lucide-react";
 import { cn } from "@/shared/lib/utils";
 import { DeletePractitioner } from "../../services/deletePractitioner";
-import { Dialog, DialogContent, DialogHeader } from "@/shared/components/ui/dialog";
 import { useState } from "react";
+import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle } from "@/shared/components/ui/alert-dialog";
 
 type TableListType = {
   data: practitionerType[];
@@ -152,17 +152,17 @@ const TableList = ({ data, isLoading, isError, editForm, refetch }: TableListTyp
           );
         })
       )}
-      <Dialog open={deleteTrigger} onOpenChange={setDeleteTrigger}>
-        <DialogContent className={"rounded-md"}>
-          <DialogHeader>
-            <Label>Are you sure?</Label>
-          </DialogHeader>
-          <div className="flex w-full">
-            <Button onClick={() => setDeleteTrigger(false)} variant={"ghost"} className="w-1/2 rounded-md cursor-pointer hover:bg-sidebar hover:text-accent">Cancel</Button>
-            <Button onClick={handleDeletion} variant={"destructive"} className="w-1/2 rounded-md cursor-pointer bg-destructive text-destructive-foreground hover:bg-destructive/50">Delete</Button>
+      <AlertDialog open={deleteTrigger} onOpenChange={setDeleteTrigger}>
+        <AlertDialogContent className={"rounded-md"}>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+          </AlertDialogHeader>
+          <div className="flex w-full gap-2">
+            <Button onClick={() => setDeleteTrigger(false)} variant={"default"} className="w-1/2 rounded-md cursor-pointer bg-transparent text-success border border-success/30 hover:bg-success/20">Cancel</Button>
+            <Button onClick={handleDeletion} variant={"default"} className="w-1/2 rounded-md cursor-pointer border-destructive/50 bg-destructive/20 text-destructive hover:bg-destructive/30">Delete</Button>
           </div>
-        </DialogContent>
-      </Dialog>
+        </AlertDialogContent>
+      </AlertDialog>
     </TableBody>
   );
 };
