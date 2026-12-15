@@ -71,7 +71,7 @@ const toPractitionerResource = (row: RowDataPacket): practitionerType => ({
 });
 
 export async function GET(request: NextRequest) {
-  // if (!getAuthenticatedUser(request)) return unauthorizedResponse();
+  if (!getAuthenticatedUser(request)) return unauthorizedResponse();
 
   const connection = await db.getConnection();
   try {
@@ -84,7 +84,7 @@ export async function GET(request: NextRequest) {
     const offset = (page - 1) * limit;
 
     const rawQuery = searchParams.get("q")?.trim();
-    let whereClause = "";
+    let whereClause = "WHERE deleted_at IS NULL";
     const filterValues: string[] = [];
 
     if (rawQuery) {
@@ -97,14 +97,16 @@ export async function GET(request: NextRequest) {
       }
 
       const pattern = `%${validation.data}%`;
-      whereClause = `WHERE doctor_id LIKE ?
+      whereClause = `WHERE deleted_at IS NULL AND (
+        doctor_id LIKE ?
         OR JSON_UNQUOTE(JSON_EXTRACT(name, '$[0].family')) LIKE ?
         OR JSON_UNQUOTE(JSON_EXTRACT(name, '$[0].given[0]')) LIKE ?
         OR JSON_UNQUOTE(JSON_EXTRACT(telecom, '$[0].value')) LIKE ?
         OR JSON_UNQUOTE(JSON_EXTRACT(telecom, '$[1].value')) LIKE ?
         OR JSON_UNQUOTE(JSON_EXTRACT(qualification, '$[0].code.text')) LIKE ?
         OR JSON_UNQUOTE(JSON_EXTRACT(address, '$[0].city')) LIKE ?
-        OR JSON_UNQUOTE(JSON_EXTRACT(address, '$[0].country')) LIKE ?`;
+        OR JSON_UNQUOTE(JSON_EXTRACT(address, '$[0].country')) LIKE ?
+      )`;
       filterValues.push(pattern, pattern, pattern, pattern, pattern, pattern, pattern, pattern);
     }
 
@@ -176,6 +178,11 @@ export async function POST(request: NextRequest) {
   }
 
   const data = validation.data;
+  const email =
+    data.telecom
+      .find((item) => item.system === "email")
+      ?.value.trim()
+      .toLowerCase() ?? null;
   const practitionerHash = createPractitionerHash(data);
   const connection = await db.getConnection();
   let lockAcquired = false;
@@ -192,6 +199,22 @@ export async function POST(request: NextRequest) {
       );
     }
     lockAcquired = true;
+
+    if (email) {
+      const [existingEmailRows] = await connection.execute<RowDataPacket[]>(
+        "SELECT 1 FROM practitioners WHERE email = ? LIMIT 1",
+        [email],
+      );
+      if (existingEmailRows.length > 0) {
+        return NextResponse.json(
+          {
+            success: false,
+            message: "A practitioner with this email already exists",
+          },
+          { status: 409 },
+        );
+      }
+    }
 
     const [maxRows] = await connection.query<RowDataPacket[]>(
       `SELECT
@@ -213,14 +236,15 @@ export async function POST(request: NextRequest) {
 
     const [result] = await connection.execute<ResultSetHeader>(
       `INSERT INTO practitioners
-        (id, resource_type, active, identifier, name, telecom, gender, birth_date, address, qualification, practitioner_hash)
-       VALUES (?, 'Practitioner', ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        (id, resource_type, active, identifier, name, telecom, email, gender, birth_date, address, qualification, practitioner_hash)
+       VALUES (?, 'Practitioner', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         id,
         data.active ? 1 : 0,
         JSON.stringify(identifier),
         JSON.stringify(data.name),
         JSON.stringify(data.telecom),
+        email,
         data.gender,
         data.birthDate,
         JSON.stringify(data.address),
@@ -268,11 +292,13 @@ export async function POST(request: NextRequest) {
         "sqlMessage" in error && typeof error.sqlMessage === "string"
           ? error.sqlMessage
           : "";
-      const duplicateMessage = errorMessage.includes("unique_doctor_id")
-        ? "A practitioner with this Doctor ID already exists"
-        : errorMessage.includes("PRIMARY")
-          ? "A practitioner with this ID already exists"
-          : "This practitioner already exists";
+      const duplicateMessage = errorMessage.includes("unique_practitioner_email")
+        ? "A practitioner with this email already exists"
+        : errorMessage.includes("unique_doctor_id")
+          ? "A practitioner with this Doctor ID already exists"
+          : errorMessage.includes("PRIMARY")
+            ? "A practitioner with this ID already exists"
+            : "This practitioner already exists";
 
       return NextResponse.json(
         { success: false, message: duplicateMessage },

@@ -94,6 +94,7 @@ const PractitionerTable = ({
             isLoading={isLoading}
             isError={isError}
             editForm={editForm}
+            refetch={refetch}
           />
         </Table>
       </div>

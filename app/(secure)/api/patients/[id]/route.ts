@@ -66,7 +66,7 @@ export async function PATCH(
   const connection = await db.getConnection();
   try {
     const [existingRows] = await connection.execute<RowDataPacket[]>(
-      "SELECT name, email, phone, sex, dob, country, state, city FROM patients WHERE id = ?",
+      "SELECT name, email, phone, sex, dob, country, state, city FROM patients WHERE id = ? AND deleted_at IS NULL",
       [id],
     );
 
@@ -154,7 +154,7 @@ export async function GET(
   try {
     const { id } = await params;
     const [rows] = await connection.execute<RowDataPacket[]>(
-      "SELECT * FROM patients WHERE id = ?",
+      "SELECT * FROM patients WHERE id = ? AND deleted_at IS NULL",
       [id],
     );
     if (rows.length === 0) {
@@ -194,5 +194,58 @@ export async function GET(
     );
   } finally {
     connection.release();
+  }
+}
+
+export async function DELETE(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string | number }> },
+) {
+  if (!getAuthenticatedUser(request)) return unauthorizedResponse();
+  const connection = await db.getConnection();
+
+  try {
+    const { id } = await params;
+    const [result] = await connection.execute<ResultSetHeader>(
+      `UPDATE patients SET deleted_at=NOW() WHERE id = ?`,
+      [id],
+    );
+    if (result.affectedRows === 0) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Failed to Delete the Patient",
+        },
+        {
+          status: 500,
+        },
+      );
+    }
+    return NextResponse.json(
+      {
+        success: true,
+        message: "Patient Deleted",
+      },
+      {
+        status: 200,
+      },
+    );
+  } catch (error) {
+    const message =
+      error instanceof Error ? error.message : "Something went wrong";
+    console.error("GET Patient Error:", error);
+    return NextResponse.json(
+      {
+        success: false,
+        message,
+      },
+      {
+        status: 500,
+      },
+    );
+  } finally {
+    if (connection) {
+      connection.release();
+    }
   }
 }

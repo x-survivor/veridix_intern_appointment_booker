@@ -20,7 +20,7 @@ export async function GET(request: NextRequest) {
     );
     const offset = (page - 1) * limit;
     const q = request.nextUrl.searchParams.get("q") ?? "";
-    const whereClause = (q) && `WHERE name LIKE ? OR city LIKE ?`;
+    const whereClause = (q) ? `WHERE deleted_at IS NULL AND (name LIKE ? OR city LIKE ?)` : "WHERE deleted_at IS NULL";
      const filterValues = q ? [`%${q}%`, `%${q}%`] : [];
     const [rows] = await connection.execute<RowDataPacket[]>(
       `SELECT * FROM patients ${whereClause} ORDER BY id DESC LIMIT ? OFFSET ?`,

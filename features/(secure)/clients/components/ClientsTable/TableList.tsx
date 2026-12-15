@@ -7,16 +7,31 @@ import { format } from "date-fns";
 import { Button } from "@/shared/components/ui/button";
 import { Popover, PopoverTrigger, PopoverContent } from "@/shared/components/ui/popover";
 import { Pencil, Trash } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader } from "@/shared/components/ui/dialog";
+import { Label } from "@/shared/components/ui/label";
+import { useState } from "react";
+import { DeletePatient } from "../../services/deleteClients";
 
 type TableListType = {
     data: clientsType[];
     isLoading: boolean;
     isError: string | undefined | null;
     editForm: (data: clientsType) => void;
+    refetch: (page?: number, limit?: number, q?: string) => Promise<void>;
 };
 
-const TableLIst = ({ data, isLoading, isError, editForm }: TableListType) => {
+const TableLIst = ({ data, isLoading, isError, editForm, refetch }: TableListType) => {
+    const [deleteTrigger, setDeleteTrigger] = useState<boolean>(false);
+    const [id, setId] = useState<string | number | undefined>(undefined);
     const router = useRouter();
+
+    const handleDeletion = async () => {
+        if (!id) return;
+        setDeleteTrigger(true);
+        await DeletePatient(id);
+        setDeleteTrigger(false);
+        await refetch();
+    }
     return (
         <>
             <TableBody className="w-full">
@@ -54,8 +69,11 @@ const TableLIst = ({ data, isLoading, isError, editForm }: TableListType) => {
                                             <Button variant="ghost" size="sm" className="cursor-pointer">...</Button>
                                         } />
                                         <PopoverContent align="end" className={`w-30 rounded-md gap-1 p-0`}>
-                                            <Button onClick={()=> editForm(value)} variant={`ghost`} className={`w-full hover:bg-background rounded-t-md justify-start cursor-pointer`}><Pencil/> Edit</Button>
-                                            <Button variant={`ghost`} className={`w-full hover:bg-destructive hover:text-accent-foreground rounded-b-md justify-start cursor-pointer`}><Trash />Delete</Button>
+                                            <Button onClick={() => editForm(value)} variant={`ghost`} className={`w-full hover:bg-background rounded-t-md justify-start cursor-pointer`}><Pencil /> Edit</Button>
+                                            <Button onClick={() => {
+                                                setId(value.id);
+                                                setDeleteTrigger(true);
+                                            }} variant={`ghost`} className={`w-full hover:bg-destructive hover:text-accent-foreground rounded-b-md justify-start cursor-pointer`}><Trash />Delete</Button>
                                         </PopoverContent>
                                     </Popover>
                                 </TableCell>
@@ -63,6 +81,17 @@ const TableLIst = ({ data, isLoading, isError, editForm }: TableListType) => {
                         );
                     })
                 )}
+                <Dialog open={deleteTrigger} onOpenChange={setDeleteTrigger}>
+                    <DialogContent className={"rounded-md"}>
+                        <DialogHeader>
+                            <Label>Are you sure?</Label>
+                        </DialogHeader>
+                        <div className="flex w-full">
+                            <Button onClick={() => setDeleteTrigger(false)} variant={"ghost"} className="w-1/2 rounded-md cursor-pointer hover:bg-sidebar hover:text-accent">Cancel</Button>
+                            <Button onClick={handleDeletion} variant={"destructive"} className="w-1/2 rounded-md cursor-pointer bg-destructive text-destructive-foreground hover:bg-destructive/50">Delete</Button>
+                        </div>
+                    </DialogContent>
+                </Dialog>
             </TableBody>
         </>
     );

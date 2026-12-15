@@ -8,7 +8,7 @@ const duplicationCheckForPatients = async (
 ) => {
   const dataHash = createPatientHash(data);
   const [rows] = await connection.execute<RowDataPacket[]>(
-    "SELECT 1 FROM patients WHERE patient_hash = ? LIMIT 1",
+    "SELECT 1 FROM patients WHERE patient_hash = ? AND deleted_at IS NULL LIMIT 1",
     [dataHash],
   );
   return rows.length > 0;

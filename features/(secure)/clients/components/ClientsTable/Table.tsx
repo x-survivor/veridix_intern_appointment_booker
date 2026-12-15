@@ -95,6 +95,7 @@ const ClientsTable = ({
                         isLoading={isLoading}
                         isError={isError}
                         editForm={editForm}
+                        refetch={refetch}
                     />
                 </Table>
             </div>

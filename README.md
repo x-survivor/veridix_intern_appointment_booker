@@ -149,6 +149,7 @@ CREATE TABLE practitioners (
   identifier JSON NOT NULL,
   name JSON NOT NULL,
   telecom JSON NOT NULL,
+  email VARCHAR(255) DEFAULT NULL,
   gender ENUM('male','female','other','unknown') NOT NULL,
   birth_date DATE NOT NULL,
   address JSON NOT NULL,
@@ -158,7 +159,8 @@ CREATE TABLE practitioners (
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   UNIQUE KEY unique_doctor_id (doctor_id),
-  UNIQUE KEY unique_practitioner_hash (practitioner_hash)
+  UNIQUE KEY unique_practitioner_hash (practitioner_hash),
+  UNIQUE KEY unique_practitioner_email (email)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 ```
 

@@ -9,6 +9,7 @@ import {
   type PractitionerUpdateInput,
 } from "@/shared/schemas/practitionerSchema";
 import { createDataHash } from "@/shared/utils/hashData";
+import { z } from "zod";
 
 const updateColumns: Record<keyof PractitionerUpdateInput, string> = {
   active: "active",
@@ -36,7 +37,7 @@ const formatBirthDate = (value: unknown) => {
   return typeof value === "string" ? value.slice(0, 10) : "";
 };
 
-const parseJsonField = <T,>(value: unknown, fallback: T): T => {
+const parseJsonField = <T>(value: unknown, fallback: T): T => {
   if (typeof value === "string") {
     try {
       return JSON.parse(value) as T;
@@ -185,11 +186,31 @@ export async function PATCH(
       ...current,
       ...validation.data,
     };
+    const nextEmail =
+      merged.telecom
+        .find((item) => item.system === "email")
+        ?.value.trim()
+        .toLowerCase() ?? null;
+
+    if (nextEmail) {
+      const [existingEmailRows] = await connection.execute<RowDataPacket[]>(
+        "SELECT 1 FROM practitioners WHERE email = ? AND id <> ? LIMIT 1",
+        [nextEmail, id],
+      );
+      if (existingEmailRows.length > 0) {
+        return NextResponse.json(
+          {
+            success: false,
+            message: "A practitioner with this email already exists",
+          },
+          { status: 409 },
+        );
+      }
+    }
+
     const nextHash = createPractitionerHash(merged);
 
-    const assignments = updates.map(
-      ([field]) => `${updateColumns[field]} = ?`,
-    );
+    const assignments = updates.map(([field]) => `${updateColumns[field]} = ?`);
     const values: (string | number | null)[] = updates.map(([field, value]) => {
       if (field === "active") return value ? 1 : 0;
       if (jsonFields.has(field)) return JSON.stringify(value);
@@ -198,8 +219,8 @@ export async function PATCH(
         : null;
     });
 
-    assignments.push("practitioner_hash = ?");
-    values.push(nextHash);
+    assignments.push("email = ?", "practitioner_hash = ?");
+    values.push(nextEmail, nextHash);
 
     const [result] = await connection.execute<ResultSetHeader>(
       `UPDATE practitioners SET ${assignments.join(", ")} WHERE id = ?`,
@@ -232,9 +253,13 @@ export async function PATCH(
         "sqlMessage" in error && typeof error.sqlMessage === "string"
           ? error.sqlMessage
           : "";
-      const duplicateMessage = errorMessage.includes("unique_doctor_id")
-        ? "A practitioner with this Doctor ID already exists"
-        : "A practitioner with these details already exists";
+      const duplicateMessage = errorMessage.includes(
+        "unique_practitioner_email",
+      )
+        ? "A practitioner with this email already exists"
+        : errorMessage.includes("unique_doctor_id")
+          ? "A practitioner with this Doctor ID already exists"
+          : "A practitioner with these details already exists";
 
       return NextResponse.json(
         { success: false, message: duplicateMessage },
@@ -248,5 +273,68 @@ export async function PATCH(
     return NextResponse.json({ success: false, message }, { status: 500 });
   } finally {
     connection.release();
+  }
+}
+
+export async function DELETE(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> },
+) {
+  if (!getAuthenticatedUser(request)) return unauthorizedResponse();
+  const connection = await db.getConnection();
+  try {
+    const { id } = await params;
+    const validation = z
+      .object({ id: z.string().regex(/^[\w\d-]+$/, "Invalid ID") })
+      .safeParse({ id: id });
+    if (!validation.success) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: validation.error.issues[0].message,
+        },
+        { status: 400 },
+      );
+    }
+    const [result] = await connection.execute<ResultSetHeader>(
+      `UPDATE practitioners SET deleted_at = NOW() WHERE id=?`,
+      [id],
+    );
+    if (result.affectedRows === 0) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Failed to Delete Practitioner",
+        },
+        {
+          status: 500,
+        },
+      );
+    }
+    return NextResponse.json(
+      {
+        success: true,
+        message: "Practitioner Deleted",
+      },
+      {
+        status: 201,
+      },
+    );
+  } catch (error) {
+    const message =
+      typeof error === "object" &&
+      error !== null &&
+      "code" in error &&
+      error.code === "ER_PARSE_ERROR"
+        ? "Database query failed"
+        : error instanceof Error
+          ? error.message
+          : "Failed to delete practitioner";
+    console.error("DELETE Practitioner Error:", error);
+    return NextResponse.json({ success: false, message }, { status: 500 });
+  } finally {
+    if (connection) {
+      connection.release();
+    }
   }
 }

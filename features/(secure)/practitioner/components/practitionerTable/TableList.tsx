@@ -14,16 +14,30 @@ import {
 } from "@/shared/components/ui/popover";
 import { Pencil, Trash } from "lucide-react";
 import { cn } from "@/shared/lib/utils";
+import { DeletePractitioner } from "../../services/deletePractitioner";
+import { Dialog, DialogContent, DialogHeader } from "@/shared/components/ui/dialog";
+import { useState } from "react";
 
 type TableListType = {
   data: practitionerType[];
   isLoading: boolean;
   isError: string | undefined | null;
   editForm: (data: practitionerType) => void;
+  refetch: (page?: number, limit?: number, q?: string) => Promise<void>;
 };
 
-const TableList = ({ data, isLoading, isError, editForm }: TableListType) => {
+const TableList = ({ data, isLoading, isError, editForm, refetch }: TableListType) => {
+  const [deleteTrigger, setDeleteTrigger] = useState<boolean>(false);
+  const [id, setId] = useState<string | undefined>(undefined);
   const router = useRouter();
+
+  const handleDeletion = async () => {
+    if (!id) return;
+    setDeleteTrigger(true);
+    await DeletePractitioner(id);
+    setDeleteTrigger(false);
+    await refetch();
+  }
   return (
     <TableBody className="w-full">
       {isLoading ? (
@@ -122,6 +136,10 @@ const TableList = ({ data, isLoading, isError, editForm }: TableListType) => {
                       <Pencil /> Edit
                     </Button>
                     <Button
+                      onClick={() => {
+                        setId(value.id);
+                        setDeleteTrigger(true);
+                      }}
                       variant="ghost"
                       className="w-full cursor-pointer justify-start rounded-b-md hover:bg-destructive hover:text-accent-foreground"
                     >
@@ -134,6 +152,17 @@ const TableList = ({ data, isLoading, isError, editForm }: TableListType) => {
           );
         })
       )}
+      <Dialog open={deleteTrigger} onOpenChange={setDeleteTrigger}>
+        <DialogContent className={"rounded-md"}>
+          <DialogHeader>
+            <Label>Are you sure?</Label>
+          </DialogHeader>
+          <div className="flex w-full">
+            <Button onClick={() => setDeleteTrigger(false)} variant={"ghost"} className="w-1/2 rounded-md cursor-pointer hover:bg-sidebar hover:text-accent">Cancel</Button>
+            <Button onClick={handleDeletion} variant={"destructive"} className="w-1/2 rounded-md cursor-pointer bg-destructive text-destructive-foreground hover:bg-destructive/50">Delete</Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </TableBody>
   );
 };
