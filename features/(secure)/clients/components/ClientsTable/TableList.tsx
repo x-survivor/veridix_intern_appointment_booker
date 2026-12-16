@@ -7,8 +7,7 @@ import { format } from "date-fns";
 import { Button } from "@/shared/components/ui/button";
 import { Popover, PopoverTrigger, PopoverContent } from "@/shared/components/ui/popover";
 import { Pencil, Trash } from "lucide-react";
-import { AlertDialog, AlertDialogContent, AlertDialogDescription, AlertDialogHeader, AlertDialogTitle } from "@/shared/components/ui/alert-dialog";
-import { Label } from "@/shared/components/ui/label";
+import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle } from "@/shared/components/ui/alert-dialog";
 import { useState } from "react";
 import { DeletePatient } from "../../services/deleteClients";
 
@@ -87,7 +86,7 @@ const TableLIst = ({ data, isLoading, isError, editForm, refetch }: TableListTyp
                             <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
                         </AlertDialogHeader>
                         <div className="flex w-full gap-2">
-                            <Button onClick={() => setDeleteTrigger(false)} variant={"default"} className="w-1/2 rounded-md cursor-pointer bg-transparent text-success border border-success/30 hover:bg-success/20">Cancel</Button>
+                            <Button onClick={() => setDeleteTrigger(false)} variant={"default"} className="w-1/2 rounded-md cursor-pointer bg-transparent text-success border border-success/20 hover:bg-success/20">Cancel</Button>
                             <Button onClick={handleDeletion} variant={"default"} className="w-1/2 rounded-md cursor-pointer border-destructive/50 bg-destructive/20 text-destructive hover:bg-destructive/30">Delete</Button>
                         </div>
                     </AlertDialogContent>
