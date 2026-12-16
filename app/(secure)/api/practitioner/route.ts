@@ -46,7 +46,7 @@ const formatBirthDate = (value: unknown) => {
   return typeof value === "string" ? value.slice(0, 10) : "";
 };
 
-const parseJsonField = <T,>(value: unknown, fallback: T): T => {
+const parseJsonField = <T>(value: unknown, fallback: T): T => {
   if (typeof value === "string") {
     try {
       return JSON.parse(value) as T;
@@ -76,15 +76,20 @@ export async function GET(request: NextRequest) {
   const connection = await db.getConnection();
   try {
     const searchParams = request.nextUrl.searchParams;
+    const status = Number(searchParams.get("status"));
     const rawPage = Number(searchParams.get("page") ?? 1);
     const rawLimit = Number(searchParams.get("limit") ?? 10);
     const page = Number.isInteger(rawPage) && rawPage > 0 ? rawPage : 1;
     const limit =
       Number.isInteger(rawLimit) && rawLimit > 0 ? Math.min(rawLimit, 100) : 10;
     const offset = (page - 1) * limit;
-
     const rawQuery = searchParams.get("q")?.trim();
     let whereClause = "WHERE deleted_at IS NULL";
+    let statusClause = "";
+
+    if (status === 1) {
+      statusClause = "AND active=1";
+    }
     const filterValues: string[] = [];
 
     if (rawQuery) {
@@ -107,13 +112,22 @@ export async function GET(request: NextRequest) {
         OR JSON_UNQUOTE(JSON_EXTRACT(address, '$[0].city')) LIKE ?
         OR JSON_UNQUOTE(JSON_EXTRACT(address, '$[0].country')) LIKE ?
       )`;
-      filterValues.push(pattern, pattern, pattern, pattern, pattern, pattern, pattern, pattern);
+      filterValues.push(
+        pattern,
+        pattern,
+        pattern,
+        pattern,
+        pattern,
+        pattern,
+        pattern,
+        pattern,
+      );
     }
 
     const [rows] = await connection.execute<RowDataPacket[]>(
       `SELECT id, resource_type, active, identifier, name, telecom, gender, birth_date, address, qualification
        FROM practitioners
-       ${whereClause}
+       ${whereClause} ${statusClause}
        ORDER BY created_at DESC, id DESC
        LIMIT ? OFFSET ?`,
       [...filterValues, limit, offset],
@@ -292,7 +306,9 @@ export async function POST(request: NextRequest) {
         "sqlMessage" in error && typeof error.sqlMessage === "string"
           ? error.sqlMessage
           : "";
-      const duplicateMessage = errorMessage.includes("unique_practitioner_email")
+      const duplicateMessage = errorMessage.includes(
+        "unique_practitioner_email",
+      )
         ? "A practitioner with this email already exists"
         : errorMessage.includes("unique_doctor_id")
           ? "A practitioner with this Doctor ID already exists"

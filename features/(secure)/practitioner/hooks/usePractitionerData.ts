@@ -7,7 +7,8 @@ import { debounce } from "@/shared/utils/debounce";
 export const usePractitionrData = (
   pageNumber: number = 1,
   pageLimit: number = 10,
-  queryData: string = ""
+  queryData: string = "",
+  filterData?: number
 ) => {
   const [practitionerData, setPractitionerData] = useState<practitionerType[]>(
     [],
@@ -18,13 +19,14 @@ export const usePractitionrData = (
   const [totalData, setTotalData] = useState<number>(0);
 
   const refetch = useCallback(
-    async (page: number = pageNumber, limit: number = pageLimit, query: string = queryData) => {
+    async (page: number = pageNumber, limit: number = pageLimit, query: string = queryData, filter?: number) => {
+      const filterValue = filter ?? filterData;
       const q = await debounce(query);
       setIsLoading(true);
       setError(null);
 
       try {
-        const data = await getPractitionerData({ page, limit, q });
+        const data = await getPractitionerData({ page, limit, q, status: filterValue });
         const {
           success,
           rows = [],
@@ -64,7 +66,7 @@ export const usePractitionrData = (
         setIsLoading(false);
       }
     },
-    [pageNumber, pageLimit, queryData],
+    [pageNumber, pageLimit, queryData, filterData],
   );
 
   useEffect(() => {

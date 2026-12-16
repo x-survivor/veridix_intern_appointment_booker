@@ -17,10 +17,10 @@ export const getPractitionerName = (practitioner: practitionerType): string =>
     .trim();
 
 export const loadPractitioners = async (
-  params: { page?: number; limit?: number; q?: string } = {},
+  params: { page?: number; limit?: number; q?: string, status?: number } = {},
 ): Promise<PractitionerOption[]> => {
-  const { page = 1, limit = 100, q = "" } = params;
-  const response = await getPractitionerData({ page, limit, q });
+  const { page = 1, limit = 100, q = "", status = 1 } = params;
+  const response = await getPractitionerData({ page, limit, q, status });
   const rows: practitionerType[] = response?.rows ?? [];
 
   return rows
