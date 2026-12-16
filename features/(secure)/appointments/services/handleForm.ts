@@ -18,6 +18,7 @@ const SubmitForm = async (data: appointmentFormType) => {
     patient_name: data.patient_name,
     patient_phone: data.patient_phone,
     doctor_name: data.doctor_name,
+    doctor_id: data.doctor_id,
     duration: data.duration,
     date: format(data.date, "MMMM do, yyyy"),
     start_time: format(date, "hh:mm a"),
