@@ -33,10 +33,10 @@ export default function AppointmentLayout({ children }: { children: React.ReactN
                         <h1 className="font-black text-foreground text-xl">{user.name.toUpperCase()}</h1>
                         <Label className="text-foreground/30">{user.email}</Label>
                     </div>
-                    <div onClick={() => setSearchDialogTrigger(true)} className="w-1/4 flex justify-between items-center lg:border border-input rounded-full p-2 gap-2 cursor-text">
-                        <span className="hidden lg:block lg:w-[90%] border-0 px-2">Search</span>
+                    <div onClick={() => setSearchDialogTrigger(true)} className="w-1/4 flex justify-between items-center lg:border border-input rounded-md p-2 gap-2 cursor-text">
+                        <span className="hidden lg:block lg:w-[90%] border-0 px-2 text-foreground/50">Search Appointments</span>
                         <div className="flex justify-end lg:justify-center items-center w-full lg:w-[10%]">
-                            <Search />
+                            <Search className="w-4 h-auto" />
                         </div>
                     </div>
                 </header>

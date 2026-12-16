@@ -1,8 +1,8 @@
 import { cn } from "@/shared/lib/utils";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/shared/components/ui/dialog";
-import { Dispatch, SetStateAction, useState } from "react";
+import { Dispatch, SetStateAction, useRef, useState } from "react";
 import { Input } from "@/shared/components/ui/input";
-import { Search } from "lucide-react";
+import { Search, X } from "lucide-react";
 import { useSearch } from "./hooks/search";
 import { Card, CardContent } from "@/shared/components/ui/card";
 import { Label } from "@/shared/components/ui/label";
@@ -10,10 +10,12 @@ import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@
 import { updateStatus } from "../../(secure)/appointments/services/updateStatus";
 import { LoadingSkeleton } from "@/shared/components/loadingSkeleton";
 import { ErrorSkeleton } from "@/shared/components/errorSkeleton";
+import { Button } from "@/shared/components/ui/button";
 
 const SearchDialog = ({ searchDialogTrigger, setSearchDialogTrigger }: { searchDialogTrigger: boolean, setSearchDialogTrigger: Dispatch<SetStateAction<boolean>> }) => {
     const [searchQuery, setSearchQuery] = useState("");
     const { loading, error, searchResult, refetch } = useSearch(searchQuery);
+    const inputRef = useRef<HTMLInputElement>(null);
 
     const handleSearch = (value: string) => {
         setSearchQuery(value);
@@ -27,18 +29,29 @@ const SearchDialog = ({ searchDialogTrigger, setSearchDialogTrigger }: { searchD
     return (
         <>
             <Dialog open={searchDialogTrigger} onOpenChange={handleDialogClose}>
-                <DialogContent className="rounded-md h-[90vh] bg-background p-2">
-                    <DialogHeader className="w-[calc(100%-60px)] mt-2 ml-2">
-                        <DialogTitle className="flex justify-between items-center lg:border border-foreground rounded-full px-2 gap-2">
-                            <Input onChange={(e) => handleSearch(e.target.value)} type="text" className="block lg:w-[90%] border-0 px-2 placeholder:text-xs placeholder:text-muted-foreground" placeholder="Search by Patient Name or Doctor Name" />
+                <DialogContent className="rounded-md h-[75vh] w-270 bg-background p-0" showCloseButton={false} initialFocus={inputRef}>
+                    <DialogHeader className="w-full">
+                        <div className="w-full flex justify-end px-2 bg-sidebar rounded-t-md gap-2">
+                            <Label className="flex-1">Search Dialog</Label>
+                            <Button size={"sm"} onClick={handleDialogClose} className={"px-1 bg-sidebar text-foreground hover:bg-sidebar hover:text-destructive rounded-md"}>
+                                <Label>Close</Label>
+                            </Button>
+                        </div>
+                        <DialogTitle className="w-full flex justify-between items-center lg:border px-2 gap-2">
                             <div className="flex justify-end lg:justify-center items-center w-full lg:w-[10%]">
-                                <Search />
+                                <Search className="w-4 h-auto" />
                             </div>
+                            <Input ref={inputRef} value={searchQuery} onChange={(e) => handleSearch(e.target.value)} type="text" className="block lg:w-[90%] border-0 px-2 placeholder:text-xs placeholder:text-muted-foreground" placeholder="Search by patient name or doctor name..." />
+                            {
+                                searchQuery && <div onClick={() => setSearchQuery("")} className="flex justify-end lg:justify-center items-center w-full lg:w-[10%] cursor-pointer hover:text-accent">
+                                    <X className="w-4 h-auto" />
+                                </div>
+                            }
                         </DialogTitle>
                     </DialogHeader>
-                    <div className="flex flex-col justify-start gap-4 h-full p-2 overflow-auto scrollbar-thin scrollbar-thumb-foreground no-scrollbar-arrows">
+                    <div className="flex flex-col justify-start gap-4 h-full px-2 overflow-auto scrollbar-thin scrollbar-thumb-foreground no-scrollbar-arrows">
                         {
-                            loading ? <LoadingSkeleton /> : error ? <ErrorSkeleton error={error} /> : searchResult && searchResult.map((data) => (
+                            loading ? <LoadingSkeleton /> : error ? <ErrorSkeleton error={error} /> : searchResult ? searchResult.map((data) => (
                                 <section key={data.id}>
                                     <Card className="rounded-md w-full bg-sidebar">
                                         <CardContent className="w-full flex flex-col gap-4">
@@ -98,7 +111,7 @@ const SearchDialog = ({ searchDialogTrigger, setSearchDialogTrigger }: { searchD
                                         </CardContent>
                                     </Card>
                                 </section >
-                            ))
+                            )) : <p className="text-sm text-center text-foreground/20">Find an Appointment</p>
                         }
                     </div>
                 </DialogContent>
