@@ -37,7 +37,7 @@ const AppointmentPage = () => {
 
     return (
         <section className="flex min-h-0 w-full flex-1 flex-col gap-3 px-4 pb-24 lg:overflow-hidden lg:px-10 lg:pb-5">
-            <Toaster />
+            <Toaster position="top-center"/>
             <div className="flex shrink-0 flex-col gap-2 lg:flex-row">
                 <StatisticsCard title="Total" count={statistics.total} />
                 <StatisticsCard title="Booked" count={statistics.booked} />

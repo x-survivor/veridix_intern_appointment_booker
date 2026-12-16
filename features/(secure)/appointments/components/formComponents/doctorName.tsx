@@ -20,7 +20,7 @@ import { Label } from "@/shared/components/ui/label";
 import { cn } from "@/shared/lib/utils";
 
 const DoctorName = () => {
-    const { control } = useFormContext<appointmentFormType>();
+    const { control, setValue } = useFormContext<appointmentFormType>();
     const [practitioners, setPractitioners] = useState<PractitionerOption[]>([]);
     const [query, setQuery] = useState("");
     const [loading, setLoading] = useState(false);
@@ -59,6 +59,7 @@ const DoctorName = () => {
                             const selected = practitioners.find(
                                 (option) => option.name === value,
                             );
+                            setValue("doctor_id", selected?.id ?? "")
                             const nextValue = selected?.name ?? "";
                             setQuery(nextValue);
                             field.onChange(nextValue);

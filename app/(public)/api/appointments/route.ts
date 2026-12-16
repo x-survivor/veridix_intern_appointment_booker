@@ -14,7 +14,8 @@ export async function GET(req: NextRequest) {
 
     //pagination
     const rawPage = Number(searchParams.get("page"));
-    const requestedPage = Number.isSafeInteger(rawPage) && rawPage > 0 ? rawPage : 1;
+    const requestedPage =
+      Number.isSafeInteger(rawPage) && rawPage > 0 ? rawPage : 1;
     const rawLimit = searchParams.get("limit");
     const allowedLimits = [10, 20, 50, 100] as const;
     const requestedLimit = rawLimit === null ? 20 : Number(rawLimit);
@@ -23,7 +24,10 @@ export async function GET(req: NextRequest) {
       !allowedLimits.some((allowedLimit) => allowedLimit === requestedLimit)
     ) {
       return res.json(
-        { success: false, message: "Invalid page limit. Use 10, 20, 50, or 100." },
+        {
+          success: false,
+          message: "Invalid page limit. Use 10, 20, 50, or 100.",
+        },
         { status: 400 },
       );
     }
@@ -149,6 +153,20 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const doctor_id = validation.data.doctor_id;
+    const query = `SELECT active FROM practitioners WHERE id = ?`;
+    const [rows] = await connection.query<RowDataPacket[]>(query, [doctor_id]);
+    if (rows.length === 0) {
+      return res.json(
+        {
+          success: false,
+          message: "This doctor is inactive",
+        },
+        {
+          status: 404,
+        },
+      );
+    }
     const result = await Insert(
       {
         id,

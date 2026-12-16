@@ -23,7 +23,12 @@ export const appointmentSchema = z
       .string()
       .trim()
       .regex(/^\+?\d{10,13}$/, "Invalid phone number"),
-
+    doctor_id: z
+    .string()
+    .trim()
+    .regex(/^PR[0-9]+$/, "Invalid ID")
+    .optional()
+    ,
     doctor_name: z
       .string()
       .trim()
