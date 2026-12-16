@@ -7,14 +7,12 @@ import { useState, useEffect } from "react";
 import { SearchDialog } from "@/features/(public)/search/searchDialog";
 import { ProfileDropdownWithAvatar } from "@/shared/components/avatar-dropdown-menu";
 import { Button } from "@/shared/components/ui/button";
-import { cn } from "@/shared/lib/utils";
 import { useTheme } from "next-themes";
-import { Separator } from "@base-ui/react";
 
 export default function AppointmentLayout({ children }: { children: React.ReactNode }) {
     const [searchDialogTrigger, setSearchDialogTrigger] = useState(false);
     const [user, setUser] = useState<{ email: string, name: string }>({ email: "", name: "" });
-    const { theme, setTheme } = useTheme();
+    const { setTheme } = useTheme();
 
     useEffect(() => {
         const userData = () => {
