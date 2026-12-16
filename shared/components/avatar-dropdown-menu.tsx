@@ -2,17 +2,11 @@
  * A profile menu opened from a round avatar button, with the user's name and email above the actions.
  */
 import {
-    CircleHelpIcon,
     LogOutIcon,
-    Moon,
-    SettingsIcon,
-    Sun,
-    UserIcon,
 } from "lucide-react";
 import {
     Avatar,
     AvatarFallback,
-    AvatarImage,
 } from "@/shared/components/ui/avatar";
 import { Button } from "@//shared/components/ui/button";
 import {
@@ -24,7 +18,6 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from "@/shared/components/ui/dropdown-menu";
-import { cn } from "../lib/utils";
 import { logout } from "../lib/logout";
 import { useRouter } from "next/navigation";
 
