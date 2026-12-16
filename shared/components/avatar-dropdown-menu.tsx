@@ -26,10 +26,10 @@ const ProfileDropdownWithAvatar = (data: { email: string, name: string }) => {
     const router = useRouter();
 
     const handleLogout = async () => {
-            await logout();
-            router.replace("/login");
-            router.refresh();
-        };
+        await logout();
+        router.replace("/login");
+        router.refresh();
+    };
     return (
         <DropdownMenu>
             <DropdownMenuTrigger
@@ -48,17 +48,19 @@ const ProfileDropdownWithAvatar = (data: { email: string, name: string }) => {
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-56 rounded-md p-0">
                 <DropdownMenuGroup>
-                    <DropdownMenuLabel className="font-normal">
+                    <DropdownMenuLabel className="font-normal py-2">
                         <div className="flex flex-col gap-1">
                             <p className="font-medium text-foreground text-sm leading-none uppercase">
                                 {data.name}
                             </p>
+                            <p className="text-muted-foreground text-sm leading-none">
+                                {data.email.split("@")[0]}
+                            </p>
                             <p className="text-muted-foreground text-[10px] leading-none">
-                                {data.email}
+                                {"@" + data.email.split("@")[1]}
                             </p>
                         </div>
                     </DropdownMenuLabel>
-                    <DropdownMenuSeparator />
                 </DropdownMenuGroup>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem variant="destructive" className={"py-3"} onClick={handleLogout}>

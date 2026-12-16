@@ -43,7 +43,7 @@ const Header = () => {
                     </span>
                 </div>
                 <div className="w-full grow flex flex-col py-2 justify-start items-start">
-                    <Button name="home" variant="ghost" className={cn("w-full hover:cursor-pointer hover:bg-transparent flex justify-start gap-3 px-4",
+                    {/* <Button name="home" variant="ghost" className={cn("w-full hover:cursor-pointer hover:bg-transparent flex justify-start gap-3 px-4",
                         activePage === "/" && activeTab
                     )} onClick={() => handleNavigation("/")}>
                         <House />
@@ -52,7 +52,7 @@ const Header = () => {
                         )}>
                             Home
                         </span>
-                    </Button>
+                    </Button> */}
                     <Button name="appointments" variant="ghost" className={cn("w-full hover:cursor-pointer hover:bg-transparent flex justify-start gap-3 px-4",
                         activePage === "appointments" && activeTab
                     )} onClick={() => handleNavigation("/appointments")}>

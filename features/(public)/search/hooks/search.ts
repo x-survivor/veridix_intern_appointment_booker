@@ -12,7 +12,7 @@ export const useSearch = (value: string) => {
   const searchForValue = useCallback(async (searchValue: string) => {
     const requestId = ++requestSequence.current;
     const cleanString = searchValue.replace(/[\s\.]+/g, "").length;
-    if (cleanString < 3) {
+    if (cleanString < 2) {
       setSearchResult(undefined);
       setError(null);
       setLoading(false);

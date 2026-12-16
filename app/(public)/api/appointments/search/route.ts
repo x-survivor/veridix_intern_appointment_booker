@@ -9,10 +9,11 @@ export async function GET(req: NextRequest) {
   const searchParams = req.nextUrl.searchParams;
   const value = searchParams.get("value");
   const connection = await db.getConnection();
+  const searchTerm = `%${value}%`
   try {
     const [rows] = await connection.query<RowDataPacket[]>(
-      `SELECT * FROM appointments WHERE doctor_name = ? OR patient_name = ?`,
-      [value, value],
+      `SELECT * FROM appointments WHERE doctor_name LIKE ? OR patient_name LIKE ?`,
+      [searchTerm, searchTerm],
     );
 
     if (rows.length === 0) {

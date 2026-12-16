@@ -91,7 +91,7 @@ const DesktopView = ({
           <DoctorFilterCombobox
             filter={filter?.filterByDoctor}
             setFilter={setFilter}
-            className="min-w-0 flex-1 max-w-44"
+            className="min-w-0 flex-1 max-w-47"
           />
           <FilterSelection
             filter={filter?.filterByStatus}
