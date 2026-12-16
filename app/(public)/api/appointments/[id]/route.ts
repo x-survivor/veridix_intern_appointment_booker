@@ -21,6 +21,7 @@ const updateColumns: Record<keyof AppointmentUpdate, string> = {
   patient_name: "patient_name",
   patient_phone: "patient_phone",
   doctor_name: "doctor_name",
+  doctor_id: "doctor_id",
   date: "date",
   start_time: "start_time",
   duration: "duration",
